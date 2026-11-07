@@ -8,9 +8,11 @@ const API_BASE_URL = (import.meta.env.VITE_BASE_URL || 'http://localhost:4000').
 axios.defaults.baseURL = API_BASE_URL;
 
 const normalizeRole = (role) => {
-    const value = String(role || '').toLowerCase();
+    const value = String(role || '').trim().toLowerCase();
     if (['user', 'customer'].includes(value)) return 'farmer';
-    if (value === 'superadmin' || value === 'super-admin') return 'admin';
+    if (['admin', 'superadmin', 'super-admin'].includes(value)) return 'admin';
+    if (['owner'].includes(value)) return 'owner';
+    if (['farmer'].includes(value)) return 'farmer';
     return value || 'farmer';
 };
 

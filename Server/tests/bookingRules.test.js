@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { normalizeRole } from '../Middlewere/auth.js';
 import {
   calculateBookingPrice,
   isDateRangeOverlapping,
@@ -40,4 +41,13 @@ test('calculateBookingPrice supports acreage billing with micro-insurance and co
   );
   // Base: 850 * 5 = 4250. Implements: 400 * 0.85 = 340. Insurance: 99. Total = 4689
   assert.equal(price, 4250 + 340 + 99);
+});
+
+test('normalizeRole resolves legacy farmer and admin role aliases consistently', () => {
+  assert.equal(normalizeRole('user'), 'farmer');
+  assert.equal(normalizeRole('customer'), 'farmer');
+  assert.equal(normalizeRole('superadmin'), 'admin');
+  assert.equal(normalizeRole('super-admin'), 'admin');
+  assert.equal(normalizeRole('owner'), 'owner');
+  assert.equal(normalizeRole('farmer'), 'farmer');
 });

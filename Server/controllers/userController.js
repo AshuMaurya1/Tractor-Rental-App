@@ -4,8 +4,11 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
 const normalizeRole = (role) => {
-    const value = String(role || '').toLowerCase();
+    const value = String(role || '').trim().toLowerCase();
     if (['user', 'customer'].includes(value)) return 'farmer';
+    if (['admin', 'superadmin', 'super-admin'].includes(value)) return 'admin';
+    if (['owner'].includes(value)) return 'owner';
+    if (['farmer'].includes(value)) return 'farmer';
     return value || 'farmer';
 }
 

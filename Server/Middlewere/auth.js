@@ -1,10 +1,12 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-const normalizeRole = (role) => {
-    const value = String(role || '').toLowerCase();
+export const normalizeRole = (role) => {
+    const value = String(role || '').trim().toLowerCase();
     if (['user', 'customer'].includes(value)) return 'farmer';
-    if (value === 'superadmin') return 'admin';
+    if (['admin', 'superadmin', 'super-admin'].includes(value)) return 'admin';
+    if (['owner'].includes(value)) return 'owner';
+    if (['farmer'].includes(value)) return 'farmer';
     return value || 'farmer';
 };
 
