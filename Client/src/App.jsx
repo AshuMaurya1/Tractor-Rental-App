@@ -44,8 +44,10 @@ const App = () => {
   const isAdminPath = location.pathname.startsWith('/admin/dashboard')
   const isSuperAdminPath = location.pathname.startsWith('/superadmin')
   const isFarmerPath = location.pathname.startsWith('/farmer/dashboard')
+  const isHomePath = location.pathname === '/'
 
-  const hidePublicNav = isOwnerPath || isAdminPath || isSuperAdminPath || isFarmerPath
+  const hidePublicNav = isOwnerPath || isAdminPath || isSuperAdminPath || isFarmerPath || isHomePath
+  const hidePublicFooter = isHomePath
 
   return (
     <div>
@@ -137,7 +139,7 @@ const App = () => {
         </Route>
       </Routes>
 
-      {!hidePublicNav && <Footer />}
+      {!hidePublicFooter && <Footer />}
     </div>
   )
 }

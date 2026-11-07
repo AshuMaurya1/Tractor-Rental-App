@@ -1,5 +1,4 @@
 import download from './download.jpg';
-import logo from './Logo.jpg';
 import background from './hero.png';
 import profile from './User1.jpg';
 import download1 from './download (1).jpg';
@@ -20,9 +19,6 @@ import images8 from './images (8).jpg';
 import images9 from './images (9).jpg';
 import images10 from './images (10).jpg';
 import images11 from './images (11).jpg';
-import logo1 from './Logo2.jpg';
-import logo2 from './Logo3.jpg';
-import logo3 from './Logo4.jpg';
 import user1 from './User1.jpg';
 import user2 from './User2.jpg';
 import user3 from './User3.jpg';
@@ -35,7 +31,6 @@ import user from './user.svg'
 import fuelIcon from './petrol-pump.svg'
 import Location_icon from './location.svg'
 import Arrow_icon from './arrow-big-right-line.svg'
-import Banner_card from './download_banner.jpg'
 import Gear from './gear.svg'
 import Check from './check.svg'
 import Filter from './filter.svg';
@@ -59,7 +54,6 @@ import Banner1 from './Cover_Banner.png'
 import Banner2 from './Cover_Banner.svg'
 import Rental_Logo1 from './Rental_Icon.png'
 import Rental_Logo2 from './Rental_Icon.svg'
-import Rental_Logo3 from './Rental_Logo.svg'
 
 
 export const cityList = [
@@ -79,7 +73,6 @@ export const cityList = [
 
 export const assets = {
   download,
-  logo,
     background,
     Check,
     profile,
@@ -101,9 +94,6 @@ export const assets = {
     images9,
     images10,
     images11,
-    logo1,
-    logo2,
-    logo3,
     user1,
     user2,
     user3,
@@ -116,7 +106,6 @@ export const assets = {
     fuelIcon,
     Location_icon,
     Arrow_icon,
-    Banner_card,
     Gear, 
     Filter,
     Edit,
@@ -139,7 +128,6 @@ export const assets = {
     Banner2,
     Rental_Logo1,
     Rental_Logo2,
-    Rental_Logo3,
 };
 
 export const assetes = assets;
