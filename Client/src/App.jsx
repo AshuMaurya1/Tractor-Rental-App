@@ -41,13 +41,14 @@ const App = () => {
   const { showLogin } = useAppContext()
   const location = useLocation()
   const isOwnerPath = location.pathname.startsWith('/owner')
-  const isAdminPath = location.pathname.startsWith('/admin/dashboard')
+  const isAdminPath = location.pathname.startsWith('/admin')
   const isSuperAdminPath = location.pathname.startsWith('/superadmin')
-  const isFarmerPath = location.pathname.startsWith('/farmer/dashboard')
+  const isFarmerPath = location.pathname.startsWith('/farmer')
+  const isAuthPath = ['/login', '/signup', '/admin/login'].includes(location.pathname)
   const isHomePath = location.pathname === '/'
 
   const hidePublicNav = isOwnerPath || isAdminPath || isSuperAdminPath || isFarmerPath || isHomePath
-  const hidePublicFooter = isHomePath
+  const hidePublicFooter = isHomePath || isAuthPath || isOwnerPath || isAdminPath || isSuperAdminPath || isFarmerPath
 
   return (
     <div>

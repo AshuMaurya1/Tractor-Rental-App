@@ -2,6 +2,13 @@ import { ArrowRight, CheckCircle2, ShieldCheck, Truck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { assets } from '../assets/assets';
 
+const navLinks = [
+  { label: 'About', id: 'about' },
+  { label: 'FAQ', id: 'faq' },
+  { label: 'Request demo', id: 'demo' },
+  { label: 'Contacts', id: 'contact' },
+];
+
 const features = [
   {
     title: 'Verified equipment',
@@ -21,6 +28,16 @@ const features = [
 ];
 
 const Home = () => {
+  const handleSectionClick = (event, sectionId) => {
+    event.preventDefault();
+    const target = document.getElementById(sectionId);
+
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.pushState(null, '', `#${sectionId}`);
+    }
+  };
+
   return (
     <div className='min-h-screen bg-[#d9d9d6] px-4 py-5 sm:px-6 lg:px-8'>
       <div className='mx-auto max-w-[1280px] overflow-hidden rounded-[30px] border border-[#cfcfcf] bg-[#f4f3f1] shadow-[0_18px_34px_rgba(15,23,42,0.08)]'>
@@ -29,10 +46,16 @@ const Home = () => {
             <div className='text-[1.7rem] font-black tracking-[-0.05em] text-slate-900 sm:text-[1.9rem]'>AgroHub</div>
 
             <nav className='hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex'>
-              <a href='#' className='transition hover:text-slate-900'>About</a>
-              <a href='#' className='transition hover:text-slate-900'>FAQ</a>
-              <a href='#' className='transition hover:text-slate-900'>Request demo</a>
-              <a href='#' className='transition hover:text-slate-900'>Contacts</a>
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={`#${link.id}`}
+                  onClick={(event) => handleSectionClick(event, link.id)}
+                  className='cursor-pointer transition hover:text-slate-900'
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
           </div>
 
@@ -148,6 +171,78 @@ const Home = () => {
           </section>
         </main>
       </div>
+
+      <section id='about' className='mx-auto mt-6 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#f6f5f4] px-5 py-8 sm:px-8 lg:px-10'>
+        <div className='mb-6 flex items-center justify-between gap-3'>
+          <div>
+            <p className='text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700'>About</p>
+            <h2 className='mt-2 text-3xl font-black tracking-[-0.06em] text-slate-900 sm:text-4xl'>Tractor rental made simple</h2>
+          </div>
+        </div>
+
+        <div className='grid gap-5 lg:grid-cols-3'>
+          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
+            <div className='mb-3 inline-flex rounded-xl bg-emerald-100 p-2 text-emerald-700'>
+              <Truck className='h-5 w-5' />
+            </div>
+            <h3 className='text-xl font-semibold text-slate-900'>For farmers</h3>
+            <p className='mt-3 text-sm leading-6 text-slate-600'>
+              Book verified tractors, combine harvesters, and field implements from trusted local owners without long delays or uncertain pricing.
+            </p>
+          </div>
+
+          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
+            <div className='mb-3 inline-flex rounded-xl bg-blue-100 p-2 text-blue-700'>
+              <CheckCircle2 className='h-5 w-5' />
+            </div>
+            <h3 className='text-xl font-semibold text-slate-900'>For owners</h3>
+            <p className='mt-3 text-sm leading-6 text-slate-600'>
+              List available machinery, manage bookings, and grow recurring rental demand through a transparent, easy-to-use platform.
+            </p>
+          </div>
+
+          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
+            <div className='mb-3 inline-flex rounded-xl bg-amber-100 p-2 text-amber-700'>
+              <ShieldCheck className='h-5 w-5' />
+            </div>
+            <h3 className='text-xl font-semibold text-slate-900'>Why AgroHub</h3>
+            <p className='mt-3 text-sm leading-6 text-slate-600'>
+              We simplify equipment access with verified listings, transparent daily rates, and responsive support for modern farm operations.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id='faq' className='mx-auto mt-6 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#f4f3f1] px-5 py-8 sm:px-8 lg:px-10'>
+        <p className='text-xs font-semibold uppercase tracking-[0.22em] text-slate-500'>FAQ</p>
+        <h2 className='mt-2 text-3xl font-black tracking-[-0.06em] text-slate-900'>Everything you need to know</h2>
+        <div className='mt-6 grid gap-4 md:grid-cols-3'>
+          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
+            <h3 className='text-base font-semibold text-slate-900'>How does rental work?</h3>
+            <p className='mt-2 text-sm leading-6 text-slate-600'>Choose equipment, confirm dates, and complete a secure booking with transparent pricing.</p>
+          </div>
+          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
+            <h3 className='text-base font-semibold text-slate-900'>Is the equipment verified?</h3>
+            <p className='mt-2 text-sm leading-6 text-slate-600'>Yes. Each tractor and implement is checked for readiness, maintenance, and reliability before listing.</p>
+          </div>
+          <div id='demo' className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
+            <h3 className='text-base font-semibold text-slate-900'>Need a demo?</h3>
+            <p className='mt-2 text-sm leading-6 text-slate-600'>Partners can request a walkthrough to learn how to list tractors, manage bookings, and track revenue.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id='contact' className='mx-auto mt-6 mb-8 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#0f172a] px-5 py-8 text-white sm:px-8 lg:px-10'>
+        <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+          <div>
+            <p className='text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300'>Contact</p>
+            <h2 className='mt-2 text-3xl font-black tracking-[-0.06em]'>Ready to rent smarter?</h2>
+          </div>
+          <Link to='/signup' className='inline-flex items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300'>
+            Start now
+          </Link>
+        </div>
+      </section>
     </div>
   );
 };

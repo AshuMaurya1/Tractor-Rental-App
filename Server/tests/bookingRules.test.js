@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { normalizeRole } from '../Middlewere/auth.js';
+import { normalizeRole, isAdminRole } from '../Middlewere/auth.js';
 import {
   calculateBookingPrice,
   isDateRangeOverlapping,
@@ -50,4 +50,11 @@ test('normalizeRole resolves legacy farmer and admin role aliases consistently',
   assert.equal(normalizeRole('super-admin'), 'admin');
   assert.equal(normalizeRole('owner'), 'owner');
   assert.equal(normalizeRole('farmer'), 'farmer');
+});
+
+test('isAdminRole treats legacy superadmin aliases as admin access', () => {
+  assert.equal(isAdminRole('admin'), true);
+  assert.equal(isAdminRole('superadmin'), true);
+  assert.equal(isAdminRole('super-admin'), true);
+  assert.equal(isAdminRole('farmer'), false);
 });

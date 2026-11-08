@@ -1,11 +1,32 @@
 import express from "express";
-import { loginUser, registerUser, getUserData, getAllTractors, getTractorById, updateUserProfile } from "../controllers/userController.js";
+import {
+  loginUser,
+  registerUser,
+  getUserData,
+  getAllTractors,
+  getTractorById,
+  updateUserProfile,
+  refreshAccessToken,
+  logoutUser,
+  forgotPassword,
+  resetPassword,
+  setupMfa,
+  verifyMfa,
+  disableMfa
+} from "../controllers/userController.js";
 import { protect, authorizeRoles } from '../Middlewere/auth.js'
 
 const userRouter = express.Router(); 
 
 userRouter.post('/register', registerUser);
 userRouter.post('/login', loginUser);
+userRouter.post('/refresh-token', refreshAccessToken);
+userRouter.post('/logout', logoutUser);
+userRouter.post('/forgot-password', forgotPassword);
+userRouter.post('/reset-password', resetPassword);
+userRouter.get('/mfa/setup', protect, setupMfa);
+userRouter.post('/mfa/verify', protect, verifyMfa);
+userRouter.post('/mfa/disable', protect, disableMfa);
 userRouter.get('/cars', getAllTractors);
 userRouter.get('/data', protect, getUserData);
 userRouter.put('/profile', protect, updateUserProfile);

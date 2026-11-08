@@ -6,6 +6,7 @@ import { translations } from "../translations/translations";
 
 const API_BASE_URL = (import.meta.env.VITE_BASE_URL || 'http://localhost:4000').replace(/\/+$/, '');
 axios.defaults.baseURL = API_BASE_URL;
+axios.defaults.withCredentials = true;
 
 const normalizeRole = (role) => {
     const value = String(role || '').trim().toLowerCase();
@@ -159,7 +160,13 @@ export const AppProvider = ({ children }) => {
     }, [])
 
     // Function to Log out the User
-    const logout = () => {
+    const logout = async () => {
+        try {
+            await axios.post('/api/user/logout')
+        } catch (error) {
+            // Ignore logout network errors and clear local app state anyway.
+        }
+
         localStorage.removeItem('token')
         localStorage.removeItem('isOwner')
         setToken(null)

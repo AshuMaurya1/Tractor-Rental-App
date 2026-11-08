@@ -10,6 +10,8 @@ export const normalizeRole = (role) => {
     return value || 'farmer';
 };
 
+export const isAdminRole = (role) => normalizeRole(role) === 'admin';
+
 export const protect = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;

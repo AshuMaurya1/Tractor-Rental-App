@@ -1,11 +1,11 @@
 import express from 'express';
-import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Tractor from '../models/tractor.js';
 import Booking from '../models/Booking.js';
-import { protect, requireAdmin } from '../Middlewere/auth.js';
+import { protect, requireAdmin, isAdminRole } from '../Middlewere/auth.js';
 import { getAdminTractorQueue, reviewTractor } from '../controllers/ownerController.js';
+import { verifyPassword, hashPassword, isArgon2Hash } from '../utils/password.js';
 
 const adminRouter = express.Router();
 
@@ -19,14 +19,19 @@ adminRouter.post('/login', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
     }
 
-    const user = await User.findOne({ email: String(email).toLowerCase().trim() });
-    if (!user || user.role !== 'admin') {
+    const user = await User.findOne({ email: String(email).toLowerCase().trim() }).select('+password');
+    if (!user || !isAdminRole(user.role)) {
       return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await verifyPassword(user.password, password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
+    }
+
+    if (!isArgon2Hash(user.password)) {
+      user.password = await hashPassword(password);
+      await user.save();
     }
 
     if (user.isSuspended || user.accountStatus === 'Suspended' || user.isActive === false) {
