@@ -60,7 +60,8 @@ export const registerUser = async (req, res) => {
 
         const passwordValidation = validatePasswordPolicy(password);
         if (!passwordValidation.valid) {
-            return res.status(400).json({ success: false, message: 'Password does not meet the security requirements.' });
+            const errorMsg = passwordValidation.errors?.[0] || 'Password does not meet the security requirements.';
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
         if (confirmPassword && password !== confirmPassword) {
@@ -264,7 +265,8 @@ export const resetPassword = async (req, res) => {
 
         const passwordValidation = validatePasswordPolicy(newPassword);
         if (!passwordValidation.valid) {
-            return res.status(400).json({ success: false, message: 'Password does not meet the security requirements.' });
+            const errorMsg = passwordValidation.errors?.[0] || 'Password does not meet the security requirements.';
+            return res.status(400).json({ success: false, message: errorMsg });
         }
 
         const users = await User.find({ passwordResetExpires: { $gt: Date.now() } }).select('+passwordResetToken');

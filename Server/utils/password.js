@@ -27,8 +27,8 @@ export const validatePasswordPolicy = (password) => {
     return { valid: false, errors, strength: 'weak' };
   }
 
-  if (value.length < 12) {
-    errors.push('Password must be at least 12 characters long.');
+  if (value.length < 8) {
+    errors.push('Password must be at least 8 characters long.');
   }
 
   if (value.length > 128) {
@@ -48,16 +48,16 @@ export const validatePasswordPolicy = (password) => {
   }
 
   if (!/[^A-Za-z0-9]/.test(value)) {
-    errors.push('Password must include at least one special character.');
+    errors.push('Password must include at least one special character (e.g. @, #, $, !).');
   }
 
-  if (COMMON_PASSWORDS.some((common) => value.toLowerCase().includes(common))) {
-    errors.push('Password is too common and not accepted.');
+  if (COMMON_PASSWORDS.includes(value.toLowerCase())) {
+    errors.push('Password is too common and easily guessed.');
   }
 
   let strength = 'weak';
   if (errors.length === 0) {
-    strength = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,128}$/.test(value) ? 'strong' : 'medium';
+    strength = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,128}$/.test(value) ? 'strong' : 'medium';
   }
 
   return { valid: errors.length === 0, errors, strength };
