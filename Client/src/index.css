@@ -5,14 +5,17 @@
 }
 
 @theme {
-    --color-primary: #1d4ed8;
-    --color-primary-dark: #1e3a8a;
-    --color-primary-light: #eff6ff;
+    --color-primary: #15803d;
+    --color-primary-dark: #14532d;
+    --color-primary-light: #f0fdf4;
     --color-agri-green: #15803d;
-    --color-agri-dark: #14532d;
+    --color-agri-dark: #166534;
     --color-agri-light: #f0fdf4;
+    --color-agri-surface: #f7faf7;
     --color-earth-amber: #b45309;
+    --color-earth-brown: #78350f;
     --color-light: #f8fafc;
+    --color-warm-bg: #fafaf9;
     --color-borderColor: #e2e8f0;
 }
 
@@ -23,6 +26,7 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Subtle, standard scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -56,6 +60,7 @@ body {
     background: #cbd5e1;
 }
 
+/* Printing styles for invoices & receipts */
 @media print {
     body {
         background: #ffffff !important;

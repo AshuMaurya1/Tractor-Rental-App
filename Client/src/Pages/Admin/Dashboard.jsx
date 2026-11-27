@@ -449,7 +449,7 @@ const AdminDashboard = () => {
           {/* Brand Header */}
           <div className="flex items-center justify-between border-b border-slate-100 p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white shadow-md shadow-emerald-700/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-xs">
                 <ShieldCheck size={22} />
               </div>
               {!sidebarCollapsed && (

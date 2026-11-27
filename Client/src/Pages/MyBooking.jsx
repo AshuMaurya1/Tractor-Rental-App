@@ -146,7 +146,7 @@ const MyBooking = () => {
         </div>
         <Link 
           to="/tractor" 
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
         >
           <span>{language === 'hi' ? "अन्य ट्रैक्टर किराए पर लें" : "Rent Another Tractor"}</span>
           <ArrowRight className="w-4 h-4" />
@@ -232,13 +232,13 @@ const MyBooking = () => {
                     
                     <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-0.5">
                       <span className="flex items-center gap-1 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-blue-700" />
+                        <Calendar className="w-3.5 h-3.5 text-emerald-700" />
                         {formatDate(booking.startDate)} → {formatDate(booking.endDate)}
                       </span>
 
                       {booking.implements && booking.implements.length > 0 && (
                         <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                          <Layers className="w-3 h-3 text-blue-700" />
+                          <Layers className="w-3 h-3 text-emerald-700" />
                           {booking.implements.length} Implements Attached
                         </span>
                       )}
@@ -260,10 +260,10 @@ const MyBooking = () => {
                     <button
                       type="button"
                       onClick={() => openInvoice(booking)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:text-blue-700 hover:border-blue-700 bg-white transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-700 bg-white transition-colors cursor-pointer"
                       title="View Tax Invoice & Receipt"
                     >
-                      <FileText className="w-3.5 h-3.5 text-blue-700" />
+                      <FileText className="w-3.5 h-3.5 text-emerald-700" />
                       <span>{language === 'hi' ? 'इनवॉइस' : 'Invoice'}</span>
                     </button>
 
@@ -294,7 +294,7 @@ const MyBooking = () => {
                     {/* Hub Call Hotline */}
                     <a
                       href="tel:1800202624"
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-blue-700 hover:bg-slate-50 transition-colors"
+                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-emerald-700 hover:bg-slate-50 transition-colors"
                       title="Call Hub Dispatcher"
                     >
                       <PhoneCall className="w-4 h-4" />
@@ -305,7 +305,7 @@ const MyBooking = () => {
 
               {/* Live SOS Mechanic Dispatch Alert (if triggered) */}
               {sosTicket && (
-                <div className="bg-gradient-to-r from-rose-50 via-amber-50 to-emerald-50 rounded-lg p-3 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="bg-rose-50/70 rounded-lg p-3 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
                       <Wrench className="w-4 h-4" />
@@ -351,7 +351,7 @@ const MyBooking = () => {
           </p>
           <Link
             to="/tractor"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold"
           >
             <span>{language === 'hi' ? 'ट्रैक्टर देखें' : 'Browse Tractors'}</span>
             <ArrowRight className="w-4 h-4" />

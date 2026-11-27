@@ -546,7 +546,7 @@ const FarmerDashboard = () => {
           {/* Logo Header */}
           <div className="flex items-center justify-between border-b border-slate-100 p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/20">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white shadow-xs">
                 <Tractor size={20} />
               </div>
               {!sidebarCollapsed && (
@@ -655,7 +655,7 @@ const FarmerDashboard = () => {
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               {/* Welcome Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-teal-50/50 to-white p-6 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-6 shadow-xs">
                 <div>
                   <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
                     Farmer Workspace
@@ -700,16 +700,16 @@ const FarmerDashboard = () => {
                   <p className="mt-1 text-xs text-slate-500">All-time reservations</p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-blue-300 transition-colors">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-300 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Active Bookings
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
                       <Clock size={20} />
                     </div>
                   </div>
-                  <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-blue-700">
+                  <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-800">
                     {loadingBookings ? '—' : counts.active}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">Pending & confirmed rentals</p>
@@ -730,16 +730,16 @@ const FarmerDashboard = () => {
                   <p className="mt-1 text-xs text-slate-500">Awaiting owner confirmation</p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-teal-300 transition-colors">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-300 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Completed
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                       <CheckCircle2 size={20} />
                     </div>
                   </div>
-                  <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-teal-700">
+                  <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-700">
                     {loadingBookings ? '—' : counts.completed}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">Successfully closed rentals</p>

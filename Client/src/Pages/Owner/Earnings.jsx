@@ -111,7 +111,7 @@ const OwnerEarnings = () => {
           subtitle={
             language === 'hi'
               ? 'वास्तविक पूर्ण हुए किराए से प्राप्त आय व लेन-देन इतिहास।'
-              : 'Actual revenue calculated strictly from completed & paid customer transactions in MongoDB.'
+              : 'Actual revenue generated from completed equipment rentals and verified payouts.'
           }
         />
         <button
@@ -125,10 +125,10 @@ const OwnerEarnings = () => {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Earned */}
-        <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-sm">
+        <div className="rounded-2xl border border-emerald-800 bg-emerald-900 p-5 text-white shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-100">
-              Total Realized Earnings
+              Total Rental Revenue
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur-xs">
               <TrendingUp size={18} />

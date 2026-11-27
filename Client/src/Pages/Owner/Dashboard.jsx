@@ -82,7 +82,7 @@ const OwnerDashboard = () => {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 antialiased">
       {/* Welcome & Quick Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-white p-6 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-6 shadow-xs">
         <div>
           <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
             Owner Fleet Console
@@ -142,8 +142,8 @@ const OwnerDashboard = () => {
 
       {/* Platform Real Statistics Grid */}
       <div>
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-          Real MongoDB Fleet & Business Metrics
+        <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+          Fleet & Operations Overview
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Total Tractors */}
@@ -258,11 +258,11 @@ const OwnerDashboard = () => {
             <p className="mt-1 text-xs text-slate-400">Scheduled / in operation</p>
           </div>
 
-          {/* Total Earnings from MongoDB */}
-          <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-sm">
+          {/* Total Earnings */}
+          <div className="rounded-2xl border border-emerald-800 bg-emerald-900 text-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-100">
-                Total Real Earnings
+                Total Rental Revenue
               </span>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur-xs">
                 <TrendingUp size={18} />

@@ -101,6 +101,7 @@ const AddTractor = () => {
     priceUnit: 'Per Day',
     operatorIncluded: false,
     fuelIncluded: false,
+    isAvailable: true,
     description: '',
   })
 
@@ -450,6 +451,7 @@ const AddTractor = () => {
       priceUnit: equipment.priceUnit,
       operatorIncluded: Boolean(equipment.operatorIncluded),
       fuelIncluded: Boolean(equipment.fuelIncluded),
+      isAvailable: Boolean(equipment.isAvailable),
       description: equipment.description.trim(),
       country: 'India',
       stateId: location.manualMode || location.otherState || location.stateId === '__other__' ? '' : location.stateId,
@@ -505,68 +507,12 @@ const AddTractor = () => {
 
       <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8">
         <form noValidate onSubmit={onSubmitHandler} className="space-y-8">
-          {/* Section 1: Equipment Photos */}
-          <section className="space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-              Equipment Photos <span className="text-rose-500">*</span>
-              <span className="ml-2 font-medium normal-case tracking-normal text-slate-400">
-                1 to 5 photos · The first photo will be used as the primary cover
-              </span>
-            </label>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {photos.map((photo, index) => (
-                <div
-                  key={photo.preview}
-                  className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
-                >
-                  <img src={photo.preview} alt={`Equipment ${index + 1}`} className="h-full w-full object-cover" />
-                  {index === 0 && (
-                    <span className="absolute bottom-2 left-2 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                      Cover
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(index)}
-                    aria-label={`Remove photo ${index + 1}`}
-                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-rose-600 shadow hover:bg-rose-50 transition"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-              {photos.length < 5 && (
-                <label
-                  htmlFor="equipment-photos"
-                  className="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40"
-                >
-                  <span className="mb-1.5 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                    <Upload className="h-5 w-5" />
-                  </span>
-                  <span className="text-xs font-bold text-slate-800">Add Photo</span>
-                  <span className="mt-0.5 text-[10px] text-slate-400">{photos.length}/5 selected</span>
-                  <input
-                    id="equipment-photos"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    hidden
-                    onChange={handlePhotoChange}
-                  />
-                </label>
-              )}
-            </div>
-            {errors.photos && (
-              <p id="photos" tabIndex={-1} className="mt-1 text-xs font-medium text-rose-600">
-                {errors.photos}
-              </p>
-            )}
-          </section>
-
-          {/* Section 2: Category & Classification */}
+          
+          {/* Section 1: Equipment Details */}
           <section className="space-y-4">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2">
-              1. Equipment Category & Type
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">1</span>
+              <span>Equipment Details</span>
             </h2>
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               <SearchableSelect
@@ -623,14 +569,8 @@ const AddTractor = () => {
                 />
               </div>
             )}
-          </section>
 
-          {/* Section 3: Technical & Commercial Specifications */}
-          <section className="space-y-4">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2">
-              2. Machinery Details & Pricing
-            </h2>
-            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3">
               <EquipmentField
                 label="Manufacturer / Brand"
                 name="brand"
@@ -649,9 +589,27 @@ const AddTractor = () => {
                 required
                 placeholder="e.g. 575 DI, 744 FE, 5310, Tiger 55"
               />
+              <EquipmentField
+                label="Manufacturing Year"
+                name="manufacturingYear"
+                type="number"
+                min="1980"
+                max={currentYear}
+                value={equipment.manufacturingYear}
+                onChange={handleEquipmentChange}
+                error={errors.manufacturingYear}
+                required
+              />
             </div>
+          </section>
 
-            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Section 2: Specifications */}
+          <section className="space-y-4">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">2</span>
+              <span>Specifications</span>
+            </h2>
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               {horsepowerApplies && (
                 <EquipmentField
                   label="Horsepower (HP)"
@@ -666,25 +624,21 @@ const AddTractor = () => {
                 />
               )}
               <EquipmentField
-                label="Manufacturing Year"
-                name="manufacturingYear"
-                type="number"
-                min="1980"
-                max={currentYear}
-                value={equipment.manufacturingYear}
-                onChange={handleEquipmentChange}
-                error={errors.manufacturingYear}
-                required
-              />
-              <EquipmentField
-                label="Capacity / Attachments"
+                label="Capacity / Technical Specifications"
                 name="specification"
                 value={equipment.specification}
                 onChange={handleEquipmentChange}
-                placeholder="e.g. 9 tyne, 7 feet width, 4WD"
+                placeholder="e.g. 9 tyne cultivator, 7 ft rotavator, 4WD"
               />
             </div>
+          </section>
 
+          {/* Section 3: Rental Pricing */}
+          <section className="space-y-4">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">3</span>
+              <span>Rental Pricing</span>
+            </h2>
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[1fr_11rem]">
                 <EquipmentField
@@ -697,7 +651,7 @@ const AddTractor = () => {
                   onChange={handleEquipmentChange}
                   error={errors.rentalPrice}
                   required
-                  placeholder="e.g. 1500"
+                  placeholder="e.g. 1400"
                 />
                 <div className="min-w-0">
                   <label htmlFor="priceUnit" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -740,8 +694,9 @@ const AddTractor = () => {
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
               <div>
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800">
-                  3. Equipment Location
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">4</span>
+                  <span>Equipment Location</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Allows nearby farmers to discover and hire this equipment accurately.
@@ -1017,10 +972,92 @@ const AddTractor = () => {
             )}
           </section>
 
-          {/* Section 5: Description & Features */}
-          <section className="space-y-2">
-            <label htmlFor="description" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-              Description <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
+          {/* Section 5: Equipment Photos */}
+          <section className="space-y-3">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">5</span>
+              <span>Equipment Photos</span>
+            </h2>
+            <label className="block text-xs font-semibold text-slate-700">
+              Upload Clear Photos of Equipment <span className="text-rose-500">*</span>
+              <span className="ml-2 font-normal text-slate-400">
+                1 to 5 photos · The first photo will be used as the primary cover
+              </span>
+            </label>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {photos.map((photo, index) => (
+                <div
+                  key={photo.preview}
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                >
+                  <img src={photo.preview} alt={`Equipment ${index + 1}`} className="h-full w-full object-cover" />
+                  {index === 0 && (
+                    <span className="absolute bottom-2 left-2 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                      Cover
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(index)}
+                    aria-label={`Remove photo ${index + 1}`}
+                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-rose-600 shadow hover:bg-rose-50 transition"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+              {photos.length < 5 && (
+                <label
+                  htmlFor="equipment-photos"
+                  className="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40"
+                >
+                  <span className="mb-1.5 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <Upload className="h-5 w-5" />
+                  </span>
+                  <span className="text-xs font-bold text-slate-800">Add Photo</span>
+                  <span className="mt-0.5 text-[10px] text-slate-400">{photos.length}/5 selected</span>
+                  <input
+                    id="equipment-photos"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    onChange={handlePhotoChange}
+                  />
+                </label>
+              )}
+            </div>
+            {errors.photos && (
+              <p id="photos" tabIndex={-1} className="mt-1 text-xs font-medium text-rose-600">
+                {errors.photos}
+              </p>
+            )}
+          </section>
+
+          {/* Section 6: Availability */}
+          <section className="space-y-4">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">6</span>
+              <span>Availability</span>
+            </h2>
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+              <EquipmentToggle
+                id="isAvailable"
+                label="Ready for Immediate Field Rental?"
+                value={equipment.isAvailable}
+                onChange={(val) => setEquipment((c) => ({ ...c, isAvailable: val }))}
+              />
+            </div>
+          </section>
+
+          {/* Section 7: Additional Details */}
+          <section className="space-y-3">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 border-b pb-2 flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-white text-[11px]">7</span>
+              <span>Additional Details</span>
+            </h2>
+            <label htmlFor="description" className="block text-xs font-semibold text-slate-700">
+              Operational Guidelines & Description <span className="font-normal text-slate-400">(optional)</span>
             </label>
             <textarea
               id="description"
@@ -1044,7 +1081,7 @@ const AddTractor = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {isLoading ? (
                 <>

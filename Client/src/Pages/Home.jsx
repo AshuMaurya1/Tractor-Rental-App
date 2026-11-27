@@ -1,250 +1,282 @@
-import { ArrowRight, CheckCircle2, ShieldCheck, Truck } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { assets } from '../assets/assets';
-
-const navLinks = [
-  { label: 'About', id: 'about' },
-  { label: 'FAQ', id: 'faq' },
-  { label: 'Request demo', id: 'demo' },
-  { label: 'Contacts', id: 'contact' },
-];
-
-const features = [
-  {
-    title: 'Verified equipment',
-    text: 'Every tractor is inspected for field readiness, power, and safety before it is listed.',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Fast on-field delivery',
-    text: 'Reserve machines quickly through trusted hubs and get support without extra friction.',
-    icon: Truck,
-  },
-  {
-    title: 'Transparent pricing',
-    text: 'Clear daily and seasonal rentals with straightforward terms and no hidden surprises.',
-    icon: CheckCircle2,
-  },
-];
+import { Link } from 'react-router-dom'
+import { useAppContext } from '../context/AppContext'
+import Hero from '../Components/Hero'
+import FeatureSection from '../Components/FeatureSection'
+import Banner from '../Components/Banner'
+import Testimonial from '../Components/Testimonial'
+import { 
+  Tractor, 
+  CalendarCheck, 
+  Truck, 
+  ShieldCheck, 
+  Layers, 
+  Wheat, 
+  ArrowRight, 
+  CheckCircle2, 
+  Clock, 
+  HelpCircle,
+  FileText
+} from 'lucide-react'
 
 const Home = () => {
-  const handleSectionClick = (event, sectionId) => {
-    event.preventDefault();
-    const target = document.getElementById(sectionId);
+  const { language = 'en' } = useAppContext()
 
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.pushState(null, '', `#${sectionId}`);
+  const categories = [
+    {
+      id: 'Tractors',
+      name: language === 'hi' ? 'ट्रैक्टर (30-75 HP)' : 'Tractors (30-75 HP)',
+      desc: language === 'hi' ? '4WD व 2WD शक्तिशाली कृषि ट्रैक्टर' : '2WD & 4WD multi-crop farm tractors',
+      icon: Tractor,
+      query: 'Tractors'
+    },
+    {
+      id: 'Tillage',
+      name: language === 'hi' ? 'जुताई व रोटावेटर' : 'Tillage & Rotavators',
+      desc: language === 'hi' ? 'रोटावेटर, कल्टीवेटर, डिस्क हैरो' : 'Rotavators, cultivators, disc harrows',
+      icon: Layers,
+      query: 'Tillage & Land Preparation'
+    },
+    {
+      id: 'Harvesting',
+      name: language === 'hi' ? 'कटाई मशीन व कंबाइन' : 'Harvesting & Combines',
+      desc: language === 'hi' ? 'गेहूं, धान व फसल कटाई हेतु' : 'Paddy & wheat combine harvesters, reapers',
+      icon: Wheat,
+      query: 'Harvesting'
+    },
+    {
+      id: 'Transport',
+      name: language === 'hi' ? 'ट्रॉली व ढुलाई' : 'Haulage & Trolleys',
+      desc: language === 'hi' ? 'अनाज व भारी कृषि उपज परिवहन' : 'Heavy-duty 4-wheel tipping trailers',
+      icon: Truck,
+      query: 'Loading & Transport'
     }
-  };
+  ]
+
+  const steps = [
+    {
+      number: '01',
+      title: language === 'hi' ? 'उपकरण व तारीखें चुनें' : 'Choose Equipment & Dates',
+      description: language === 'hi'
+        ? 'अपने जिले और कार्य अनुसार सही HP का ट्रैक्टर या रोटावेटर चुनें और बुकिंग की तारीखें तय करें।'
+        : 'Select the right horsepower tractor or implement for your field, and choose your preferred rental dates.'
+    },
+    {
+      number: '02',
+      title: language === 'hi' ? 'पारदर्शी दरों पर बुकिंग करें' : 'Confirm at Direct Rates',
+      description: language === 'hi'
+        ? 'मालिक द्वारा निर्धारित दैनिक दरें देखें। बिना किसी छिपे शुल्क या अग्रिम अमानत के आसानी से बुक करें।'
+        : 'Review direct owner daily rates. Confirm with zero hidden deposit or unexpected price inflation.'
+    },
+    {
+      number: '03',
+      title: language === 'hi' ? 'खेत पर डिलीवरी व काम शुरू' : 'Field Handover & Tillage',
+      description: language === 'hi'
+        ? 'उपकरण सीधे आपके खेत या नजदीकी हब तक पहुंचता है। काम पूरा होने पर सुरक्षित भुगतान करें।'
+        : 'The machine is delivered to your field or local hub. Inspect, complete operations, and pay transparently.'
+    }
+  ]
+
+  const farmerBenefits = [
+    {
+      title: language === 'hi' ? 'पूंजी निवेश की आवश्यकता नहीं' : 'No Heavy Capital Debt',
+      desc: language === 'hi'
+        ? 'लाखों का ऋण लेकर नया ट्रैक्टर खरीदने की बजाए सिर्फ मौसमी उपयोग के दिनों का किराया दें।'
+        : 'Avoid lakhs in loan liabilities. Rent only when your seasonal plowing or harvesting actually takes place.'
+    },
+    {
+      title: language === 'hi' ? 'आधुनिक और अधिक HP मशीनरी' : 'Modern, High-HP Machines',
+      desc: language === 'hi'
+        ? 'गहरी जुताई और रोटावेटर के लिए 45 से 65 HP तक के आधुनिक 4WD ट्रैक्टर खेत में उपलब्ध।'
+        : 'Access 45 to 65 HP 4WD machines for deep tilling, laser leveling, and heavy soil preparation.'
+    },
+    {
+      title: language === 'hi' ? 'ड्राइवर व ऑपरेटर विकल्प' : 'Operator Option Available',
+      desc: language === 'hi'
+        ? 'यदि आपको स्वयं ट्रैक्टर चलाना नहीं आता, तो अनुभवी चालक के साथ उपकरण किराए पर लें।'
+        : 'Optionally book with an experienced field operator if you need professional handling.'
+    }
+  ]
+
+  const trustPoints = [
+    {
+      title: language === 'hi' ? 'खेत-तैयारी निरीक्षण' : 'Field-Ready Inspection',
+      desc: language === 'hi'
+        ? 'हर लिस्टेड उपकरण का इंजन, हाइड्रोलिक्स और पीटीओ कार्यक्षमता की पुष्टि की जाती है।'
+        : 'Engines, hydraulics, and PTO attachments are verified for field readiness before deployment.'
+    },
+    {
+      title: language === 'hi' ? 'पारदर्शी डिजिटल रसीद' : 'Clear Invoicing & Terms',
+      desc: language === 'hi'
+        ? 'बुकिंग के साथ स्पष्ट टैक्स इनवॉइस व कृषि किराया समझौता प्राप्त करें।'
+        : 'Every confirmed booking includes an itemized invoice and rental agreement with zero surprise deductions.'
+    },
+    {
+      title: language === 'hi' ? 'स्थानीय हब सहायता' : 'Regional Hub Support',
+      desc: language === 'hi'
+        ? 'खेत में तकनीकी दिक्कत आने पर नजदीकी हब से सहायता व वैकल्पिक मशीनरी उपलब्ध।'
+        : 'Direct phone and field coordination support if mechanical guidance is needed on-site.'
+    }
+  ]
 
   return (
-    <div className='min-h-screen bg-[#d9d9d6] px-4 py-5 sm:px-6 lg:px-8'>
-      <div className='mx-auto max-w-[1280px] overflow-hidden rounded-[30px] border border-[#cfcfcf] bg-[#f4f3f1] shadow-[0_18px_34px_rgba(15,23,42,0.08)]'>
-        <header className='flex flex-col gap-4 border-b border-[#d6d3d0] bg-[#f5f5f4] px-5 py-4 sm:px-8 md:flex-row md:items-center md:justify-between'>
-          <div className='flex items-center justify-between gap-4'>
-            <div className='text-[1.7rem] font-black tracking-[-0.05em] text-slate-900 sm:text-[1.9rem]'>AgroHub</div>
+    <div className="min-h-screen bg-stone-50">
+      {/* Hero Section */}
+      <Hero />
 
-            <nav className='hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex'>
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={`#${link.id}`}
-                  onClick={(event) => handleSectionClick(event, link.id)}
-                  className='cursor-pointer transition hover:text-slate-900'
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <div className='flex w-full items-center gap-3 md:w-auto'>
-            <Link
-              to='/login'
-              className='flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 md:flex-none'
-            >
-              Log In
-            </Link>
-            <Link
-              to='/signup'
-              className='flex-1 rounded-xl border border-slate-300 bg-[#efefed] px-4 py-2 text-center text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-200 md:flex-none'
-            >
-              Sign Up
-            </Link>
-          </div>
-        </header>
-
-        <main className='grid min-h-[760px] grid-cols-1 lg:grid-cols-[1.08fr_0.92fr]'>
-          <section className='border-b border-[#d6d3d0] bg-[#f6f5f4] lg:border-b-0 lg:border-r'>
-            <div className='flex h-full flex-col justify-between'>
-              <div className='px-5 pb-8 pt-12 sm:px-8 lg:px-10'>
-                <h1 className='max-w-[540px] text-[3.3rem] font-black leading-[0.9] tracking-[-0.07em] text-slate-900 sm:text-[5rem]'>
-                  Bridging the gap
-                  <span className='mt-2 block'>in agribusiness</span>
-                </h1>
-
-                <p className='mt-7 max-w-[520px] text-[1.08rem] leading-7 text-slate-600'>
-                  Connect farmers and businesses through effortless machinery rentals and lending.
-                </p>
-
-                <div className='mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap'>
-                  <Link
-                    to='/signup'
-                    className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#4fcf7d] px-6 py-4 text-base font-semibold text-white shadow-[0_10px_20px_rgba(46,125,72,0.18)] transition hover:bg-[#42bf6d]'>
-                    Create your first announcement!
-                    <ArrowRight className='h-4 w-4' />
-                  </Link>
-                  <Link
-                    to='/login'
-                    className='inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-4 text-base font-semibold text-slate-700 transition hover:bg-slate-100'>
-                    Existing user? Login
-                  </Link>
-                </div>
-
-                <div className='mt-12 grid gap-4 md:grid-cols-3'>
-                  {features.map(({ title, text, icon: Icon }) => (
-                    <div key={title} className='rounded-2xl border border-[#d7d3d0] bg-white/80 p-4 shadow-sm'>
-                      <div className='mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#ecfdf5] text-[#1d8f5f]'>
-                        <Icon className='h-5 w-5' />
-                      </div>
-                      <h3 className='text-sm font-semibold text-slate-900'>{title}</h3>
-                      <p className='mt-2 text-xs leading-5 text-slate-600'>{text}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className='border-t border-[#d6d3d0] px-5 py-5 sm:px-8 lg:px-10'>
-                <div className='text-[2rem] font-black tracking-[-0.06em] text-slate-900'>AgroHub</div>
-              </div>
-            </div>
-          </section>
-
-          <section className='relative bg-[#f4f3f2]'>
-            <div className='absolute inset-0 opacity-60' style={{ backgroundImage: 'linear-gradient(to right, rgba(148,163,184,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.15) 1px, transparent 1px)', backgroundSize: '96px 96px' }} />
-
-            <div className='relative flex h-full flex-col justify-between p-5 sm:p-8 lg:p-10'>
-              <div className='flex justify-center'>
-                <div className='w-full max-w-[440px] rounded-[22px] border border-[#d7d3d0] bg-[#f7f7f5] p-4 shadow-[0_18px_28px_rgba(15,23,42,0.07)]'>
-                  <div className='grid grid-cols-2 gap-3'>
-                    <div className='rounded-xl border border-[#d9d3cf] bg-white px-3 py-2 text-sm text-slate-500'>Equipment type</div>
-                    <div className='rounded-xl border border-[#d9d3cf] bg-white px-3 py-2 text-sm text-slate-500'>Model</div>
-                    <div className='rounded-xl border border-[#d9d3cf] bg-white px-3 py-2 text-sm text-slate-500'>Budget</div>
-                    <div className='rounded-xl border border-[#d9d3cf] bg-white px-3 py-2 text-sm text-slate-500'>Location</div>
-                  </div>
-
-                  <div className='mt-5 rounded-[16px] border border-[#d7d3d0] bg-[#dfe9dc] p-2'>
-                    <div className='overflow-hidden rounded-[12px] border border-[#c7d6c5] bg-[#bfe1d2]'>
-                      <img src={assets.Ace} alt='tractor' className='h-[200px] w-full object-cover object-center' />
-                    </div>
-                  </div>
-
-                  <div className='mt-4 flex items-center justify-between gap-3'>
-                    <div>
-                      <div className='text-[1rem] font-semibold text-slate-700'>John Deere 9R 440-640</div>
-                      <div className='mt-1 flex items-center gap-2 text-xs text-slate-500'>
-                        <span>2024</span>
-                        <span className='h-1 w-1 rounded-full bg-slate-400' />
-                        <span>Plough, Disc Harrow, Seeder</span>
-                      </div>
-                    </div>
-                    <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#d5d1ce] bg-white text-lg text-slate-600'>✓</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className='mt-8 flex justify-end'>
-                <div className='w-full max-w-[420px] rounded-[22px] border border-[#d3d0cd] bg-[#f3f2f1] p-5 shadow-[0_12px_22px_rgba(15,23,42,0.05)]'>
-                  <div className='text-center'>
-                    <div className='text-[3rem] font-black leading-none tracking-[-0.08em] text-slate-900'>500+</div>
-                    <div className='mt-2 text-base text-slate-600'>Deals processed</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className='mt-8 flex items-center justify-between border-t border-[#d6d3d0] pt-4 text-sm text-slate-600'>
-                <span>Terms of Use</span>
-                <span>Privacy Policy</span>
-              </div>
-            </div>
-          </section>
-        </main>
-      </div>
-
-      <section id='about' className='mx-auto mt-6 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#f6f5f4] px-5 py-8 sm:px-8 lg:px-10'>
-        <div className='mb-6 flex items-center justify-between gap-3'>
+      {/* Popular Equipment Categories */}
+      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between border-b border-stone-200 pb-4">
           <div>
-            <p className='text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700'>About</p>
-            <h2 className='mt-2 text-3xl font-black tracking-[-0.06em] text-slate-900 sm:text-4xl'>Tractor rental made simple</h2>
-          </div>
-        </div>
-
-        <div className='grid gap-5 lg:grid-cols-3'>
-          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
-            <div className='mb-3 inline-flex rounded-xl bg-emerald-100 p-2 text-emerald-700'>
-              <Truck className='h-5 w-5' />
-            </div>
-            <h3 className='text-xl font-semibold text-slate-900'>For farmers</h3>
-            <p className='mt-3 text-sm leading-6 text-slate-600'>
-              Book verified tractors, combine harvesters, and field implements from trusted local owners without long delays or uncertain pricing.
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              {language === 'hi' ? 'श्रेणियां' : 'Rental Categories'}
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+              {language === 'hi' ? 'प्रमुख कृषि उपकरण श्रेणियां' : 'Browse by Equipment Category'}
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-stone-500">
+              {language === 'hi' ? 'अपनी फसल और कृषि चरण के अनुसार उपकरण चुनें।' : 'Select machines tailored to your specific crop phase.'}
             </p>
           </div>
 
-          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
-            <div className='mb-3 inline-flex rounded-xl bg-blue-100 p-2 text-blue-700'>
-              <CheckCircle2 className='h-5 w-5' />
-            </div>
-            <h3 className='text-xl font-semibold text-slate-900'>For owners</h3>
-            <p className='mt-3 text-sm leading-6 text-slate-600'>
-              List available machinery, manage bookings, and grow recurring rental demand through a transparent, easy-to-use platform.
-            </p>
-          </div>
-
-          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5 shadow-sm'>
-            <div className='mb-3 inline-flex rounded-xl bg-amber-100 p-2 text-amber-700'>
-              <ShieldCheck className='h-5 w-5' />
-            </div>
-            <h3 className='text-xl font-semibold text-slate-900'>Why AgroHub</h3>
-            <p className='mt-3 text-sm leading-6 text-slate-600'>
-              We simplify equipment access with verified listings, transparent daily rates, and responsive support for modern farm operations.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id='faq' className='mx-auto mt-6 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#f4f3f1] px-5 py-8 sm:px-8 lg:px-10'>
-        <p className='text-xs font-semibold uppercase tracking-[0.22em] text-slate-500'>FAQ</p>
-        <h2 className='mt-2 text-3xl font-black tracking-[-0.06em] text-slate-900'>Everything you need to know</h2>
-        <div className='mt-6 grid gap-4 md:grid-cols-3'>
-          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
-            <h3 className='text-base font-semibold text-slate-900'>How does rental work?</h3>
-            <p className='mt-2 text-sm leading-6 text-slate-600'>Choose equipment, confirm dates, and complete a secure booking with transparent pricing.</p>
-          </div>
-          <div className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
-            <h3 className='text-base font-semibold text-slate-900'>Is the equipment verified?</h3>
-            <p className='mt-2 text-sm leading-6 text-slate-600'>Yes. Each tractor and implement is checked for readiness, maintenance, and reliability before listing.</p>
-          </div>
-          <div id='demo' className='rounded-2xl border border-[#d7d3d0] bg-white p-5'>
-            <h3 className='text-base font-semibold text-slate-900'>Need a demo?</h3>
-            <p className='mt-2 text-sm leading-6 text-slate-600'>Partners can request a walkthrough to learn how to list tractors, manage bookings, and track revenue.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id='contact' className='mx-auto mt-6 mb-8 max-w-[1280px] rounded-[28px] border border-[#d7d3d0] bg-[#0f172a] px-5 py-8 text-white sm:px-8 lg:px-10'>
-        <div className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <p className='text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300'>Contact</p>
-            <h2 className='mt-2 text-3xl font-black tracking-[-0.06em]'>Ready to rent smarter?</h2>
-          </div>
-          <Link to='/signup' className='inline-flex items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-emerald-300'>
-            Start now
+          <Link
+            to="/tractor"
+            className="mt-2 sm:mt-0 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-900"
+          >
+            <span>{language === 'hi' ? 'सभी श्रेणियां देखें' : 'View all categories'}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-      </section>
-    </div>
-  );
-};
 
-export default Home;
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((cat) => {
+            const Icon = cat.icon
+            return (
+              <Link
+                key={cat.id}
+                to={`/tractor?category=${encodeURIComponent(cat.query)}`}
+                className="group rounded-xl border border-stone-200 bg-white p-5 transition hover:border-emerald-600 hover:shadow-xs"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 transition group-hover:bg-emerald-800 group-hover:text-white">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 text-base font-bold text-stone-900 group-hover:text-emerald-800 transition">
+                  {cat.name}
+                </h3>
+                <p className="mt-1 text-xs text-stone-500 leading-relaxed">
+                  {cat.desc}
+                </p>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Featured Tractors & Machinery */}
+      <FeatureSection />
+
+      {/* How Rental Process Works */}
+      <section id="how-it-works" className="py-12 bg-white border-y border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              {language === 'hi' ? 'सरल प्रक्रिया' : 'Simple 3-Step Process'}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
+              {language === 'hi' ? 'ट्रैक्टर किराया कैसे काम करता है?' : 'How the Rental Process Works'}
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-500">
+              {language === 'hi'
+                ? 'बिना किसी परेशानी के तीन आसान चरणों में अपने खेत के लिए उपकरण बुक करें।'
+                : 'Rent field machinery with clear terms and zero unnecessary paperwork.'}
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {steps.map((step) => (
+              <div
+                key={step.number}
+                className="rounded-xl border border-stone-200 bg-stone-50 p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="inline-block text-2xl font-black text-emerald-800">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-stone-900">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits for Farmers */}
+      <section id="benefits" className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+            {language === 'hi' ? 'किसान हित' : 'Value for Farmers'}
+          </span>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+            {language === 'hi' ? 'किसानों के लिए विशेष लाभ' : 'Why Rent Instead of Buying?'}
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-stone-500">
+            {language === 'hi'
+              ? 'समय पर जुताई व कटाई पूरी करें, अपने बजट को सुरक्षित रखें।'
+              : 'Complete farm operations on schedule without tying up family capital in machinery loans.'}
+          </p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {farmerBenefits.map((item, idx) => (
+            <div key={idx} className="rounded-xl border border-stone-200 bg-white p-5 shadow-xs">
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+              <h3 className="mt-3 text-base font-bold text-stone-900">{item.title}</h3>
+              <p className="mt-2 text-xs text-stone-600 leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Trust & Safety Section */}
+      <section id="trust-safety" className="py-12 bg-white border-y border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              {language === 'hi' ? 'भरोसा व सुरक्षा' : 'Trust & Reliability'}
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+              {language === 'hi' ? 'सत्यापित और सुरक्षित कृषि सेवा' : 'Standards for Every Rental'}
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-stone-500">
+              {language === 'hi'
+                ? 'पारदर्शी नियम, पूर्व-सत्यापित मशीनरी और वास्तविक क्षेत्रीय सहायता।'
+                : 'Clear operational rules, verified mechanical fitness, and responsive field coordination.'}
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {trustPoints.map((pt, idx) => (
+              <div key={idx} className="rounded-xl border border-stone-200 bg-stone-50 p-5">
+                <ShieldCheck className="h-5 w-5 text-emerald-800" />
+                <h3 className="mt-3 text-base font-bold text-stone-900">{pt.title}</h3>
+                <p className="mt-2 text-xs text-stone-600 leading-relaxed">{pt.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Owner CTA Banner */}
+      <Banner />
+
+      {/* Verified Farmer & Owner Experiences */}
+      <Testimonial />
+    </div>
+  )
+}
+
+export default Home

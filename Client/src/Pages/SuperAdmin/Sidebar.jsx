@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { Tractor, X } from 'lucide-react';
 
 const links = [
   { label: 'Overview', to: '/superadmin/dashboard' },
@@ -16,31 +17,36 @@ const links = [
 const SuperAdminSidebar = ({ mobileOpen, setMobileOpen }) => {
   return (
     <>
-      <aside className={`${mobileOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-40 w-72 border-r border-slate-200 bg-slate-950 text-slate-100 transition-transform duration-200 lg:static lg:translate-x-0`}>
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-          <div>
-            <p className="text-sm uppercase tracking-[0.22em] text-emerald-400">Super Admin</p>
-            <h1 className="text-xl font-bold">TractorRental</h1>
+      <aside className={`${mobileOpen ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-40 w-64 border-r border-stone-800 bg-stone-900 text-stone-200 transition-transform duration-200 lg:static lg:translate-x-0`}>
+        <div className="flex h-16 items-center justify-between border-b border-stone-800 px-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-white">
+              <Tractor className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-[10px] uppercase font-bold tracking-wider text-emerald-400 leading-none">Root Workspace</p>
+              <h1 className="text-base font-bold text-white mt-0.5">TractorRental</h1>
+            </div>
           </div>
           <button
-            className="rounded-md border border-slate-700 p-2 text-sm lg:hidden"
+            className="rounded-lg border border-stone-700 p-1.5 text-stone-400 hover:text-white lg:hidden"
             onClick={() => setMobileOpen(false)}
           >
-            ✕
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="space-y-2 p-4">
+        <nav className="space-y-1 p-3">
           {links.map(({ label, to }) => (
             <NavLink
               key={to}
               to={to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                `flex items-center rounded-lg px-3 py-2 text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-emerald-800 text-white font-bold shadow-xs'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
                 }`
               }
             >
@@ -53,7 +59,7 @@ const SuperAdminSidebar = ({ mobileOpen, setMobileOpen }) => {
       {mobileOpen && (
         <button
           aria-label="Close sidebar"
-          className="fixed inset-0 z-30 bg-slate-950/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-stone-950/50 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
