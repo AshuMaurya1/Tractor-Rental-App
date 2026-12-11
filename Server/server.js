@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import path from "path";
+import { fileURLToPath } from "url";
+import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import userRouter from "./router/userRoutes.js";
 import ownerRouter from "./router/ownerRoutes.js";
@@ -19,7 +21,8 @@ import reviewRouter from './router/reviewRoutes.js';
 import { ensureAdminExists } from './config/seedSuperAdmin.js';
 import { ensureLocationsSeeded } from './config/seedLocations.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 
 // Initialize Express app
@@ -126,6 +129,17 @@ app.get("/health", (_req, res) => {
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
+});
+
+// Fail fast with 503 if MongoDB is not connected instead of buffering for 10s
+app.use("/api", (_req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      message: "Database connection is not ready. Check MONGODB_URI and MongoDB Atlas Network Access.",
+    });
+  }
+  next();
 });
 app.use("/api/user", userRouter);
 app.use("/api/owner", ownerRouter);
