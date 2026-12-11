@@ -1,204 +1,184 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useAppContext } from '../context/AppContext'
-import { toast } from 'react-hot-toast'
-import { Tractor, Menu, X, Globe, Search, PlusCircle, User, LogOut, LayoutDashboard, CalendarCheck } from 'lucide-react'
-import VoiceSearchButton from './VoiceSearchButton'
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
+import {
+  Tractor,
+  Menu,
+  X,
+  Globe,
+  LogOut,
+  LayoutDashboard,
+  User as UserIcon,
+} from "lucide-react";
 
 const Navbar = () => {
-  const { setShowLogin, setToken, setUser, user, logout, isOwner, axios, setIsOwner, language, toggleLanguage, t } = useAppContext()
-  const location = useLocation()
-  const [open, setOpen] = useState(false)
-  const [navSearch, setNavSearch] = useState('')
-  const navigate = useNavigate()
+  const { user, logout, isOwner, language, setLanguage, t } = useAppContext();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
 
-  const role = String(user?.role || '').toLowerCase()
-  const effectiveIsOwner = Boolean(isOwner || role === 'owner')
-  const isAdmin = ['admin', 'superadmin'].includes(role)
-  const isFarmer = !effectiveIsOwner && !isAdmin && Boolean(user)
+  const role = String(user?.role || "").toLowerCase();
+  const effectiveIsOwner = Boolean(isOwner || role === "owner");
+  const isSuperAdmin = role === "superadmin";
+  const isAdmin = role === "admin";
 
-  const handleNavSearch = (e, voiceQuery = null) => {
-    if (e && e.preventDefault) e.preventDefault()
-    const query = voiceQuery !== null ? voiceQuery : navSearch
-    if (query && query.trim()) {
-      navigate(`/tractor?search=${encodeURIComponent(query.trim())}`)
-      setNavSearch('')
-    }
-  }
+  const dashboardPath = isSuperAdmin
+    ? "/superadmin/dashboard"
+    : isAdmin
+    ? "/admin/dashboard"
+    : effectiveIsOwner
+    ? "/owner/dashboard"
+    : "/farmer/dashboard";
 
-  const changeRole = async () => {
-    if (!user) {
-      setShowLogin(true)
-      return
-    }
+  const dashboardLabel = isSuperAdmin
+    ? t("superAdminDashboard")
+    : isAdmin
+    ? t("adminDashboard")
+    : effectiveIsOwner
+    ? t("ownerDashboard")
+    : t("farmerDashboard");
 
-    try {
-      const { data } = await axios.post('/api/owner/change-role')
-      if (data.success) {
-        if (data.token) {
-          setToken(data.token)
-          localStorage.setItem('token', data.token)
-        }
-        if (data.user) {
-          setUser(data.user)
-        }
-        setIsOwner(true)
-        localStorage.setItem('isOwner', 'true')
-        toast.success(language === 'hi' ? 'आप फ्लीट पार्टनर बन गए हैं!' : 'You are now registered as an Equipment Owner!')
-        navigate('/owner')
-      } else {
-        toast.error(data.message || 'Unable to change role')
-      }
-    } catch (error) {
-      const message = error.response?.data?.message || (language === 'hi'
-        ? 'मालिक प्रोफ़ाइल सक्रिय नहीं हो सकी।'
-        : 'Owner access could not be enabled.')
-      toast.error(message)
-    }
-  }
+  const navLinks = [
+    { to: "/", label: t("home"), match: (path) => path === "/" },
+    {
+      to: "/tractor",
+      label: t("exploreEquipment"),
+      match: (path) => path.startsWith("/tractor") || path.startsWith("/explore-tractor"),
+    },
+    {
+      to: "/#how-it-works",
+      label: t("howItWorks"),
+      isHash: true,
+      match: () => location.hash === "#how-it-works",
+    },
+    { to: "/about", label: t("aboutUs"), match: (path) => path === "/about" },
+    { to: "/help", label: t("helpSupport"), match: (path) => path === "/help" },
+  ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#DCE2DC] bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Brand identity */}
+        {/* Brand Logo + Mobile Toggle */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-50 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DCE2DC] bg-white text-[#26332B] transition hover:bg-[#F8F7F2] lg:hidden"
             aria-label="Toggle Navigation"
+            aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-800 text-white shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#245B36] text-white">
               <Tractor className="h-5 w-5" />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold leading-none tracking-tight text-stone-900">
-                TractorRental
+              <span className="text-lg font-bold leading-none tracking-tight text-[#26332B]">
+                KrishiRent
               </span>
-              <span className="mt-1 text-[11px] font-semibold text-emerald-800">
-                {language === 'hi' ? 'कृषि उपकरण किराया' : 'Farm Equipment Rentals'}
+              <span className="mt-1 text-[11px] font-medium text-[#245B36]">
+                {language === "hi" ? "कृषि उपकरण किराया मंच" : "Farm Equipment Rentals"}
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden items-center gap-1 text-sm font-semibold text-stone-700 md:flex">
-          <Link
-            to="/"
-            className={`rounded-lg px-3 py-2 transition ${location.pathname === '/' ? 'text-emerald-800 font-bold' : 'hover:text-stone-900 hover:bg-stone-50'}`}
-          >
-            {language === 'hi' ? 'मुख्य पृष्ठ' : 'Home'}
-          </Link>
-          <Link
-            to="/tractor"
-            className={`rounded-lg px-3 py-2 transition ${location.pathname.startsWith('/tractor') ? 'text-emerald-800 font-bold' : 'hover:text-stone-900 hover:bg-stone-50'}`}
-          >
-            {language === 'hi' ? 'सभी उपकरण' : 'All Equipment'}
-          </Link>
-          <a
-            href="/#how-it-works"
-            className="rounded-lg px-3 py-2 transition hover:bg-stone-50 hover:text-stone-900"
-          >
-            {language === 'hi' ? 'किराया प्रक्रिया' : 'How It Works'}
-          </a>
-          {isFarmer && (
-            <Link
-              to="/mybooking"
-              className={`rounded-lg px-3 py-2 transition ${location.pathname === '/mybooking' ? 'text-emerald-800 font-bold' : 'hover:text-stone-900 hover:bg-stone-50'}`}
-            >
-              {language === 'hi' ? 'मेरी बुकिंग' : 'My Bookings'}
-            </Link>
-          )}
+        {/* Desktop Navigation */}
+        <nav className="hidden items-center gap-1 text-sm font-medium text-[#26332B] lg:flex">
+          {navLinks.map((item) => {
+            const active = item.match(location.pathname);
+            const classes = `rounded-md px-3 py-2 transition whitespace-nowrap ${
+              active
+                ? "bg-[#E8F1E5] text-[#245B36] font-semibold"
+                : "text-[#26332B]/80 hover:bg-[#F8F7F2] hover:text-[#245B36]"
+            }`;
+
+            if (item.isHash) {
+              return (
+                <a key={item.to} href={item.to} className={classes}>
+                  {item.label}
+                </a>
+              );
+            }
+
+            return (
+              <Link key={item.to} to={item.to} className={classes}>
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Search bar & Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <form
-            onSubmit={handleNavSearch}
-            className="hidden items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-800 transition focus-within:border-emerald-600 focus-within:bg-white lg:flex"
+        {/* Right Controls: Language Selector & Auth / Dashboard */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Language Selector */}
+          <div
+            className="inline-flex items-center rounded-lg border border-[#DCE2DC] bg-[#F8F7F2] p-0.5 text-xs font-semibold"
+            role="group"
+            aria-label="Language selector"
           >
-            <Search className="h-3.5 w-3.5 text-stone-400 shrink-0" />
-            <input
-              type="text"
-              value={navSearch}
-              onChange={(e) => setNavSearch(e.target.value)}
-              placeholder={language === 'hi' ? 'ट्रैक्टर, रोटावेटर खोजें...' : 'Search tractor, brand...'}
-              className="w-32 border-0 bg-transparent text-xs text-stone-800 placeholder:text-stone-400 focus:outline-none xl:w-44"
-            />
-            <VoiceSearchButton
-              onResult={(transcript) => handleNavSearch(null, transcript)}
-              className="p-0.5 text-stone-500 hover:text-emerald-700"
-            />
-          </form>
+            <Globe className="mx-1.5 h-3.5 w-3.5 text-[#245B36] hidden sm:block" />
+            <button
+              type="button"
+              onClick={() => setLanguage("en")}
+              className={`rounded-md px-2 py-1 transition ${
+                language === "en" ? "bg-white text-[#245B36] shadow-xs" : "text-[#26332B]/70 hover:text-[#26332B]"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("hi")}
+              className={`rounded-md px-2 py-1 transition ${
+                language === "hi" ? "bg-white text-[#245B36] shadow-xs" : "text-[#26332B]/70 hover:text-[#26332B]"
+              }`}
+            >
+              हिन्दी
+            </button>
+          </div>
 
-          {/* Bilingual Switcher */}
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
-            title="Switch Language / भाषा बदलें"
-          >
-            <Globe className="h-3.5 w-3.5 text-emerald-700" />
-            <span>{language === 'en' ? 'हिन्दी' : 'English'}</span>
-          </button>
-
-          {/* Role CTA / Dashboards */}
           {!user ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => { setShowLogin(true) }}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
+            <div className="hidden sm:flex items-center gap-2">
+              <Link
+                to="/login"
+                className="rounded-lg border border-[#DCE2DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#26332B] transition hover:border-[#245B36] hover:text-[#245B36]"
               >
-                <PlusCircle className="h-3.5 w-3.5" />
-                <span>{language === 'hi' ? 'उपकरण लिस्ट करें' : 'List Equipment'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowLogin(true)}
-                className="rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-900"
+                {t("login")}
+              </Link>
+              <Link
+                to="/signup"
+                className="rounded-lg bg-[#245B36] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1B4629]"
               >
-                {t('login')}
-              </button>
+                {t("register")}
+              </Link>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              {isAdmin ? (
-                <Link
-                  to="/admin/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-stone-800"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{language === 'hi' ? 'एडमिन कंसोल' : 'Admin Console'}</span>
-                </Link>
-              ) : effectiveIsOwner ? (
-                <Link
-                  to="/owner"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-900"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{language === 'hi' ? 'मालिक डैशबोर्ड' : 'Owner Dashboard'}</span>
-                </Link>
-              ) : (
-                <Link
-                  to="/farmer/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-900"
-                >
-                  <CalendarCheck className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{language === 'hi' ? 'किसान डैशबोर्ड' : 'Dashboard'}</span>
-                </Link>
-              )}
+              <Link
+                to={dashboardPath}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#245B36] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1B4629]"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{dashboardLabel}</span>
+              </Link>
+
+              <Link
+                to={dashboardPath}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2DC] bg-[#F8F7F2] px-2.5 py-1.5 text-xs font-medium text-[#26332B] hover:border-[#245B36]"
+                title={user.name}
+              >
+                <UserIcon className="h-3.5 w-3.5 text-[#245B36]" />
+                <span className="max-w-24 truncate">{user.name?.split(" ")[0] || "Account"}</span>
+              </Link>
 
               <button
                 type="button"
                 onClick={logout}
-                title={language === 'hi' ? 'लॉग आउट' : 'Logout'}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:bg-rose-50 hover:text-rose-700"
+                title={t("logout")}
+                aria-label={t("logout")}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCE2DC] bg-white text-[#26332B] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -209,111 +189,64 @@ const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       {open && (
-        <div className="border-t border-stone-200 bg-white px-4 py-4 md:hidden space-y-3">
-          <form onSubmit={handleNavSearch} className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm">
-            <Search className="h-4 w-4 text-stone-400" />
-            <input
-              type="text"
-              value={navSearch}
-              onChange={(e) => setNavSearch(e.target.value)}
-              placeholder={language === 'hi' ? 'ट्रैक्टर खोजें...' : 'Search equipment...'}
-              className="w-full bg-transparent text-sm text-stone-800 focus:outline-none"
-            />
-          </form>
-
+        <div className="border-t border-[#DCE2DC] bg-white px-4 py-4 lg:hidden space-y-3">
           <div className="flex flex-col space-y-1">
-            <Link
-              to="/"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              {language === 'hi' ? 'मुख्य पृष्ठ' : 'Home'}
-            </Link>
-            <Link
-              to="/tractor"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              {language === 'hi' ? 'सभी उपकरण' : 'All Equipment'}
-            </Link>
-            <a
-              href="/#how-it-works"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              {language === 'hi' ? 'किराया प्रक्रिया' : 'How It Works'}
-            </a>
-            {isFarmer && (
-              <Link
-                to="/mybooking"
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-              >
-                {language === 'hi' ? 'मेरी बुकिंग' : 'My Bookings'}
-              </Link>
-            )}
+            {navLinks.map((item) => {
+              const active = item.match(location.pathname);
+              const classes = `rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                active ? "bg-[#E8F1E5] text-[#245B36] font-semibold" : "text-[#26332B] hover:bg-[#F8F7F2]"
+              }`;
+              if (item.isHash) {
+                return (
+                  <a key={item.to} href={item.to} onClick={() => setOpen(false)} className={classes}>
+                    {item.label}
+                  </a>
+                );
+              }
+              return (
+                <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className={classes}>
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="border-t border-stone-200 pt-3 flex flex-col gap-2">
+          <div className="border-t border-[#DCE2DC] pt-3 flex flex-col gap-2">
             {!user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => { setOpen(false); setShowLogin(true) }}
-                  className="w-full rounded-lg bg-emerald-800 py-2.5 text-center text-sm font-bold text-white"
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg border border-[#DCE2DC] py-2.5 text-center text-sm font-semibold text-[#26332B]"
                 >
-                  {t('login')} / {language === 'hi' ? 'साइन अप' : 'Sign Up'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setOpen(false); setShowLogin(true) }}
-                  className="w-full rounded-lg border border-emerald-700 py-2 text-center text-sm font-bold text-emerald-800"
+                  {t("login")}
+                </Link>
+                <Link
+                  to="/signup"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg bg-[#245B36] py-2.5 text-center text-sm font-semibold text-white"
                 >
-                  {language === 'hi' ? 'अपना उपकरण लिस्ट करें' : 'List Your Equipment'}
-                </button>
-              </>
+                  {t("register")}
+                </Link>
+              </div>
             ) : (
               <>
-                {isAdmin ? (
-                  <Link
-                    to="/admin/dashboard"
-                    onClick={() => setOpen(false)}
-                    className="w-full rounded-lg bg-stone-900 py-2.5 text-center text-sm font-bold text-white"
-                  >
-                    {language === 'hi' ? 'एडमिन कंसोल' : 'Admin Console'}
-                  </Link>
-                ) : effectiveIsOwner ? (
-                  <Link
-                    to="/owner"
-                    onClick={() => setOpen(false)}
-                    className="w-full rounded-lg bg-emerald-800 py-2.5 text-center text-sm font-bold text-white"
-                  >
-                    {language === 'hi' ? 'मालिक डैशबोर्ड' : 'Owner Dashboard'}
-                  </Link>
-                ) : (
-                  <>
-                    <Link
-                      to="/farmer/dashboard"
-                      onClick={() => setOpen(false)}
-                      className="w-full rounded-lg bg-emerald-800 py-2.5 text-center text-sm font-bold text-white"
-                    >
-                      {language === 'hi' ? 'किसान डैशबोर्ड' : 'Farmer Dashboard'}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => { setOpen(false); changeRole(); }}
-                      className="w-full rounded-lg border border-stone-300 py-2 text-center text-sm font-semibold text-stone-700"
-                    >
-                      {language === 'hi' ? 'ट्रैक्टर मालिक बनें' : 'Become an Equipment Owner'}
-                    </button>
-                  </>
-                )}
+                <Link
+                  to={dashboardPath}
+                  onClick={() => setOpen(false)}
+                  className="w-full rounded-lg bg-[#245B36] py-2.5 text-center text-sm font-semibold text-white"
+                >
+                  {dashboardLabel}
+                </Link>
                 <button
                   type="button"
-                  onClick={() => { setOpen(false); logout(); }}
+                  onClick={() => {
+                    setOpen(false);
+                    logout();
+                  }}
                   className="w-full rounded-lg border border-rose-200 bg-rose-50 py-2 text-center text-sm font-semibold text-rose-700"
                 >
-                  {language === 'hi' ? 'लॉग आउट' : 'Logout'}
+                  {t("logout")}
                 </button>
               </>
             )}
@@ -321,7 +254,7 @@ const Navbar = () => {
         </div>
       )}
     </header>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;

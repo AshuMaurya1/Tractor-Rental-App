@@ -1,12 +1,5 @@
-import { Navigate } from 'react-router-dom';
-import { useAppContext } from '../../context/AppContext';
-
-const normalizeRole = (role) => {
-  const value = String(role || '').toLowerCase();
-  if (['user', 'customer'].includes(value)) return 'farmer';
-  if (value === 'superadmin' || value === 'super-admin') return 'admin';
-  return value || 'farmer';
-};
+import { Navigate } from "react-router-dom";
+import { useAppContext, normalizeRole } from "../../context/AppContext";
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   const { user, token, authLoading } = useAppContext();
@@ -14,8 +7,8 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50" role="status" aria-label="Loading account">
-        <span className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F7F2]" role="status" aria-label="Loading account">
+        <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#E8F1E5] border-t-[#245B36]" />
       </div>
     );
   }
@@ -24,9 +17,19 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles.length && !allowedRoles.includes(role)) {
-    if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (role === 'owner') return <Navigate to="/owner" replace />;
+  const normalizedAllowed = allowedRoles.map(normalizeRole);
+
+  // SuperAdmin is permitted to inspect Admin routes too if allowedRoles includes 'admin',
+  // while 'admin' is NOT permitted on 'superadmin'-only routes.
+  const isPermitted =
+    normalizedAllowed.length === 0 ||
+    normalizedAllowed.includes(role) ||
+    (role === "superadmin" && normalizedAllowed.includes("admin"));
+
+  if (!isPermitted) {
+    if (role === "superadmin") return <Navigate to="/superadmin/dashboard" replace />;
+    if (role === "admin") return <Navigate to="/admin/dashboard" replace />;
+    if (role === "owner") return <Navigate to="/owner/dashboard" replace />;
     return <Navigate to="/farmer/dashboard" replace />;
   }
 

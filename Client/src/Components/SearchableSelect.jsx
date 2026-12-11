@@ -165,7 +165,7 @@ const SearchableSelect = ({
 
       {/* Mobile standard select */}
       <select
-        id={id}
+        id={`${id}-mobile`}
         value={value}
         disabled={disabled || loading}
         aria-label={label || placeholder}

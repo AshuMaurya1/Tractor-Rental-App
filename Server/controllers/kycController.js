@@ -1,6 +1,9 @@
+import path from 'path';
+import fs from 'fs';
 import KycVerification from '../models/KycVerification.js';
 import User from '../models/User.js';
 import { createNotification } from '../utils/notifications.js';
+import { isAdminRole } from '../Middlewere/auth.js';
 
 export const submitOwnerKyc = async (req, res) => {
   try {
@@ -12,9 +15,9 @@ export const submitOwnerKyc = async (req, res) => {
       return res.status(400).json({ success: false, message: 'At least one KYC document is required.' });
     }
 
-    const docUrls = files.map((file) => ({
+    const docEntries = files.map((file) => ({
       fileName: file.originalname,
-      url: `/uploads/${file.filename}`,
+      url: file.filename, // Stored privately in private_uploads/kyc/, never exposed via static /uploads
       uploadedAt: new Date(),
     }));
 
@@ -23,14 +26,14 @@ export const submitOwnerKyc = async (req, res) => {
       {
         user: userId,
         documentType,
-        documents: docUrls,
+        documents: docEntries,
         verificationStatus: 'pending',
         consentGiven: Boolean(consentGiven),
         rejectionReason: '',
         reviewedAt: null,
         reviewedBy: null,
       },
-      { upsert: true, new: true },
+      { upsert: true, new: true }
     );
 
     await User.findByIdAndUpdate(userId, { kycStatus: 'pending' });
@@ -61,7 +64,7 @@ export const getOwnerKyc = async (req, res) => {
   }
 };
 
-export const listPendingKyc = async (req, res) => {
+export const listPendingKyc = async (_req, res) => {
   try {
     const items = await KycVerification.find({ verificationStatus: 'pending' })
       .populate('user', 'name email phone role')
@@ -70,6 +73,40 @@ export const listPendingKyc = async (req, res) => {
     return res.json({ success: true, items });
   } catch (error) {
     console.error('listPendingKyc error:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getKycDocument = async (req, res) => {
+  try {
+    const { id, docIndex } = req.params;
+    const kyc = await KycVerification.findById(id);
+    if (!kyc) {
+      return res.status(404).json({ success: false, message: 'KYC record not found.' });
+    }
+
+    const isOwnerSelf = kyc.user.toString() === req.user._id.toString();
+    if (!isOwnerSelf && !isAdminRole(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Access denied.' });
+    }
+
+    const idx = Number(docIndex);
+    const doc = kyc.documents?.[idx];
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Document not found.' });
+    }
+
+    const safeFileName = path.basename(doc.url);
+    const privatePath = path.join(process.cwd(), 'private_uploads', 'kyc', safeFileName);
+    const legacyPath = path.join(process.cwd(), 'uploads', safeFileName);
+    const targetPath = fs.existsSync(privatePath) ? privatePath : legacyPath;
+
+    if (!fs.existsSync(targetPath)) {
+      return res.status(404).json({ success: false, message: 'Document file missing on server.' });
+    }
+
+    return res.sendFile(targetPath);
+  } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -90,7 +127,8 @@ export const reviewKyc = async (req, res) => {
     }
 
     kyc.verificationStatus = normalizedStatus;
-    kyc.rejectionReason = normalizedStatus === 'rejected' ? (rejectionReason || 'Verification failed review.') : '';
+    kyc.rejectionReason =
+      normalizedStatus === 'rejected' ? rejectionReason || 'Verification failed review.' : '';
     kyc.reviewedBy = req.user._id;
     kyc.reviewedAt = new Date();
     await kyc.save();
@@ -105,9 +143,10 @@ export const reviewKyc = async (req, res) => {
       role: 'owner',
       type: 'verification',
       title: normalizedStatus === 'verified' ? 'KYC Approved' : 'KYC Rejected',
-      message: normalizedStatus === 'verified'
-        ? 'Your owner verification has been approved. You can now unlock trust features.'
-        : `Your KYC was rejected. ${kyc.rejectionReason || 'Please resubmit valid documents.'}`,
+      message:
+        normalizedStatus === 'verified'
+          ? 'Your owner verification has been approved. Your listings now display the Verified Owner badge.'
+          : `Your KYC was rejected. ${kyc.rejectionReason || 'Please resubmit valid documents.'}`,
       metadata: { kycId: kyc._id.toString() },
     });
 

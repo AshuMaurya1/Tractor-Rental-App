@@ -1,68 +1,90 @@
-import { assets } from '../assets/assets'
-import { Link } from 'react-router-dom'
-import { useAppContext } from '../context/AppContext'
-import { ArrowRight, ShieldCheck, Tractor } from 'lucide-react'
+import { assets } from "../assets/assets";
+import { Link } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const Banner = () => {
-  const { currency = '₹', language = 'en' } = useAppContext()
+  const { user, isOwner, language = "en" } = useAppContext();
+  const role = String(user?.role || "").toLowerCase();
+  const targetLink = user && (isOwner || role === "owner") ? "/owner/add-tractor" : "/signup?role=owner";
+
+  const ownerBenefits = [
+    {
+      title: language === "hi" ? "खाली समय में अतिरिक्त आय" : "Earn from idle machinery",
+      desc:
+        language === "hi"
+          ? "जब आपका ट्रैक्टर या उपकरण खेत में खाली हो, तब आसपास के किसानों को किराए पर दें।"
+          : "Rent out tractors and implements between your own crop cycles to farmers in your district.",
+    },
+    {
+      title: language === "hi" ? "बुकिंग व तारीख पर पूरा नियंत्रण" : "Full control over dates & rates",
+      desc:
+        language === "hi"
+          ? "प्रति घंटा, प्रति दिन या प्रति एकड़ दर स्वयं तय करें और बुकिंग अनुरोध स्वीकार या अस्वीकार करें।"
+          : "Set your own hourly, daily, or per-acre rates and approve only the booking requests that fit your schedule.",
+    },
+    {
+      title: language === "hi" ? "सीधा भुगतान व रिकॉर्ड" : "Clear invoices & earnings tracking",
+      desc:
+        language === "hi"
+          ? "हर बुकिंग का पूरा हिसाब, भुगतान स्थिति और डिजिटल रसीद एक डैशबोर्ड में देखें।"
+          : "Track completed jobs, rental payouts, and maintenance logs cleanly in one owner workspace.",
+    },
+  ];
 
   return (
-    <section className="my-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="rounded-xl border border-stone-800 bg-stone-900 p-6 sm:p-10 text-white shadow-xs">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl space-y-3.5 text-left">
-            <div className="inline-flex items-center gap-1.5 rounded bg-stone-800 px-2.5 py-1 text-xs font-semibold text-emerald-400 border border-stone-700">
-              <Tractor className="h-3.5 w-3.5" />
-              <span>{language === 'hi' ? 'उपकरण मालिक पार्टनर प्रोग्राम' : 'Equipment Owner Program'}</span>
+    <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="rounded-lg border border-[#DCE2DC] bg-white p-6 sm:p-8 shadow-xs">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-5">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#245B36]">
+                {language === "hi" ? "उपकरण मालिकों के लिए लाभ" : "Benefits for Equipment Owners"}
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#26332B]">
+                {language === "hi"
+                  ? "अपने ट्रैक्टर और कृषि उपकरण से नियमित आय कमाएं"
+                  : "Put your tractors and farm equipment to work"}
+              </h2>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-              {language === 'hi'
-                ? 'क्या आपके पास कृषि ट्रैक्टर या उपकरण हैं?'
-                : 'Do you own an agricultural tractor or farm machinery?'}
-            </h2>
-
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-              {language === 'hi'
-                ? `अपने खाली समय में ट्रैक्टर को किराए पर देकर मौसमी जुताई व कटाई के दौरान प्रति माह ${currency}30,000 से ${currency}75,000 तक अतिरिक्त आय प्राप्त करें।`
-                : 'Monetize your machinery during idle weeks between seasonal crop cycles. Connect with verified local farmers and receive transparent daily payouts.'}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 text-xs text-stone-300 pt-1">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>{language === 'hi' ? 'सत्यापित किसान किराएदार' : 'Verified Farmer Renters'}</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>{language === 'hi' ? 'सुरक्षित व प्रत्यक्ष बैंक भुगतान' : 'Direct Bank Payouts'}</span>
-              </span>
+            <div className="space-y-3">
+              {ownerBenefits.map((item, idx) => (
+                <div key={idx} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#245B36] mt-0.5 shrink-0" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#26332B]">{item.title}</h3>
+                    <p className="text-xs text-[#26332B]/70 mt-0.5 leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <div className="pt-2">
-              <Link to="/owner/add-tractor">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-emerald-800 cursor-pointer"
-                >
-                  <span>{language === 'hi' ? 'अपना उपकरण लिस्ट करें' : 'List Your Equipment'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+            <div className="pt-1">
+              <Link
+                to={targetLink}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#245B36] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B4629]"
+              >
+                <span>{language === "hi" ? "अपना उपकरण लिस्ट करें" : "List Your Equipment"}</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          <div className="shrink-0 w-full md:w-auto flex justify-center">
-            <img
-              src={assets.Banner1}
-              alt="Agricultural Machinery Fleet"
-              className="max-h-52 rounded-lg object-cover border border-stone-700"
-            />
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-lg border border-[#DCE2DC] bg-[#F8F7F2]">
+              <img
+                src={assets.Banner1 || assets.download4}
+                alt={language === "hi" ? "कृषि उपकरण मालिक फ्लीट" : "Agricultural equipment owner"}
+                className="h-60 w-full object-cover sm:h-72"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Banner
+export default Banner;

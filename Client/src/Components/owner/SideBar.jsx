@@ -3,13 +3,16 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { useAppContext } from '../../context/AppContext'
 import {
   Bell,
+  Calendar,
   CalendarCheck,
   LayoutDashboard,
   PlusCircle,
+  ShieldCheck,
   Tractor,
   TrendingUp,
   User,
   UserRound,
+  Wrench,
   X,
 } from 'lucide-react'
 
@@ -77,13 +80,16 @@ const SideBar = ({ mobileOpen = false, setMobileOpen }) => {
   }, [mobileOpen, closeMobile])
 
   const navItems = [
-    { name: 'Dashboard', path: '/owner', icon: LayoutDashboard, exact: true },
+    { name: 'Overview', path: '/owner', icon: LayoutDashboard, exact: true },
+    { name: 'My Equipment', path: '/owner/manage-tractor', icon: Tractor },
     { name: 'Add Equipment', path: '/owner/add-tractor', icon: PlusCircle },
-    { name: 'Manage Equipment', path: '/owner/manage-tractor', icon: Tractor },
     { name: 'Manage Bookings', path: '/owner/manage-booking', icon: CalendarCheck, badge: pendingCount },
+    { name: 'Availability Calendar', path: '/owner/availability', icon: Calendar },
     { name: 'Earnings', path: '/owner/earnings', icon: TrendingUp },
-    { name: 'My Profile', path: '/owner/profile', icon: User },
+    { name: 'Maintenance', path: '/owner/maintenance', icon: Wrench },
+    { name: 'Verification', path: '/owner/verification', icon: ShieldCheck },
     { name: 'Notifications', path: '/owner/notifications', icon: Bell, badge: unreadCount },
+    { name: 'Profile', path: '/owner/profile', icon: User },
   ]
 
   return (

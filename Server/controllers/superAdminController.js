@@ -5,6 +5,7 @@ import Booking from '../models/Booking.js';
 import Complaint from '../models/Complaint.js';
 import AdminActivityLog from '../models/AdminActivityLog.js';
 import PlatformSettings from '../models/PlatformSettings.js';
+import { hashPassword, validatePasswordPolicy } from '../utils/password.js';
 
 const logAdminAction = async ({ admin, action, targetEntity, targetId, reason, metadata = {} }) => {
   try {
@@ -368,6 +369,69 @@ export const updatePlatformSettings = async (req, res) => {
     return res.json({ success: true, settings });
   } catch (error) {
     console.error('updatePlatformSettings error:', error.message);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const createAdminAccount = async (req, res) => {
+  try {
+    const { name, email, phone = '', password } = req.body || {};
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Name, email, and password are required.' });
+    }
+
+    const policy = validatePasswordPolicy(password);
+    if (!policy.valid) {
+      return res.status(400).json({ success: false, message: policy.errors?.[0] || 'Weak password.' });
+    }
+
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const existing = await User.findOne({ email: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+    }
+
+    const hashedPassword = await hashPassword(password);
+    const adminUser = await User.create({
+      name: String(name).trim(),
+      email: normalizedEmail,
+      phone: String(phone).trim(),
+      password: hashedPassword,
+      role: 'admin',
+      accountStatus: 'Active',
+      isActive: true,
+    });
+
+    await logAdminAction({
+      admin: req.user._id,
+      action: 'Admin account created',
+      targetEntity: 'User',
+      targetId: adminUser._id.toString(),
+      reason: 'Created by SuperAdmin',
+      metadata: { email: normalizedEmail },
+    });
+
+    return res.status(201).json({ success: true, message: 'Admin account created.', user: adminUser.toJSON() });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getSystemHealth = async (_req, res) => {
+  try {
+    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+    return res.json({
+      success: true,
+      health: {
+        status: 'ok',
+        database: dbState,
+        uptimeSeconds: Math.floor(process.uptime()),
+        memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        nodeVersion: process.version,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
 };

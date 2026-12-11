@@ -15,12 +15,14 @@ export const ensureAdminExists = async () => {
 
     if (existing) {
       const storedRole = String(existing.role || '').trim().toLowerCase();
-      const needsUpgrade = !['admin', 'superadmin', 'super-admin'].includes(storedRole);
+      const needsUpgrade = storedRole !== 'superadmin';
       const needsSuspensionReset = existing.accountStatus === 'Suspended';
-      const needsPasswordHash = !isArgon2Hash(existing.password) || (await verifyPassword(existing.password, password) && existing.password === password);
+      const needsPasswordHash =
+        !isArgon2Hash(existing.password) ||
+        ((await verifyPassword(existing.password, password)) && existing.password === password);
 
-      if (needsUpgrade || storedRole === 'superadmin' || storedRole === 'super-admin' || needsSuspensionReset || needsPasswordHash) {
-        existing.role = 'admin';
+      if (needsUpgrade || needsSuspensionReset || needsPasswordHash) {
+        existing.role = 'superadmin';
         existing.accountStatus = 'Active';
         existing.isActive = true;
         existing.isSuspended = false;
@@ -32,25 +34,27 @@ export const ensureAdminExists = async () => {
         }
 
         await existing.save();
-        console.log('Existing matching user normalized, upgraded, and password hashed for admin access.');
+        console.log('Existing matching user normalized, upgraded to superadmin, and password hashed.');
       }
       return;
     }
 
     const hashedPassword = await hashPassword(password);
     await User.create({
-      name: 'System Administrator',
+      name: 'System SuperAdmin',
       email,
       password: hashedPassword,
-      role: 'admin',
+      role: 'superadmin',
       accountStatus: 'Active',
       isActive: true,
       isSuspended: false,
       image: '',
     });
 
-    console.log('Admin account created successfully.');
+    console.log('SuperAdmin account created successfully.');
   } catch (error) {
     console.error('Admin seed failed:', error.message);
   }
 };
+
+export const ensureSuperAdminExists = ensureAdminExists;

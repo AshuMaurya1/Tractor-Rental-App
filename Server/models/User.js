@@ -5,9 +5,13 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     phone: { type: String, default: '' },
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: ['farmer', 'owner', 'admin'], default: 'farmer' },
+    role: { type: String, enum: ['farmer', 'owner', 'admin', 'superadmin'], default: 'farmer' },
     profileImage: { type: String, default: '' },
     image: { type: String, default: '' },
+    address: { type: String, default: '' },
+    district: { type: String, default: '' },
+    state: { type: String, default: '' },
+    favourites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tractor' }],
     isActive: { type: Boolean, default: true },
     isEmailVerified: { type: Boolean, default: false },
     accountStatus: { type: String, enum: ['Active', 'Suspended'], default: 'Active' },
@@ -29,11 +33,13 @@ const userSchema = new mongoose.Schema({
 userSchema.methods.toJSON = function () {
     const user = this.toObject();
     delete user.password;
+    delete user.refreshTokenHash;
+    delete user.mfaSecret;
+    delete user.backupCodes;
+    delete user.passwordResetToken;
     return user;
 };
 
 const User = mongoose.model("User", userSchema);
 
 export default User;
-
-

@@ -455,3 +455,52 @@ export const updateTractor = async (req, res) => {
     }
 };
 
+export const updateUnavailableDates = async (req, res) => {
+    try {
+        const { tractorId } = req.params;
+        const { unavailableDates = [] } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(tractorId)) {
+            return res.status(400).json({ success: false, message: 'Invalid equipment ID' });
+        }
+        const tractor = await Tractor.findOne({ _id: tractorId, owner: req.user._id });
+        if (!tractor) {
+            return res.status(404).json({ success: false, message: 'Equipment not found' });
+        }
+        tractor.unavailableDates = Array.isArray(unavailableDates)
+            ? unavailableDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d)))
+            : [];
+        await tractor.save();
+        return res.json({ success: true, message: 'Availability dates updated.', tractor });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const addMaintenanceLog = async (req, res) => {
+    try {
+        const { tractorId } = req.params;
+        const { title, notes = '', cost = 0, date, nextDueDate } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(tractorId)) {
+            return res.status(400).json({ success: false, message: 'Invalid equipment ID' });
+        }
+        if (!title || !String(title).trim()) {
+            return res.status(400).json({ success: false, message: 'Maintenance title is required.' });
+        }
+        const tractor = await Tractor.findOne({ _id: tractorId, owner: req.user._id });
+        if (!tractor) {
+            return res.status(404).json({ success: false, message: 'Equipment not found' });
+        }
+        tractor.maintenanceLogs.unshift({
+            title: String(title).trim(),
+            notes: String(notes).trim(),
+            cost: Math.max(0, Number(cost) || 0),
+            date: date ? new Date(date) : new Date(),
+            nextDueDate: nextDueDate ? new Date(nextDueDate) : null,
+        });
+        await tractor.save();
+        return res.status(201).json({ success: true, message: 'Maintenance record added.', tractor });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+

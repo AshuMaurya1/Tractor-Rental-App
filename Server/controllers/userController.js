@@ -1,26 +1,18 @@
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Tractor from '../models/tractor.js';
+import Booking from '../models/Booking.js';
 import jwt from 'jsonwebtoken';
 import { hashPassword, verifyPassword, validatePasswordPolicy, isArgon2Hash } from '../utils/password.js';
 import { logSecurityEvent } from '../utils/audit.js';
 import { createAccessToken, createRefreshToken, hashToken, setRefreshCookie, clearRefreshCookie } from '../utils/authTokens.js';
 import { generateMfaSetup, verifyMfaToken, generateBackupCodes } from '../utils/mfa.js';
-
-const normalizeRole = (role) => {
-    const value = String(role || '').trim().toLowerCase();
-    if (['user', 'customer'].includes(value)) return 'farmer';
-    if (['admin', 'superadmin', 'super-admin'].includes(value)) return 'admin';
-    if (['owner'].includes(value)) return 'owner';
-    if (['farmer'].includes(value)) return 'farmer';
-    return value || 'farmer';
-};
+import { normalizeRole } from '../Middlewere/auth.js';
 
 const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const generateToken = (userId, role, tokenVersion = 0) =>
-    jwt.sign({ userId, role: normalizeRole(role), tokenVersion }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-const issueAuthResponse = async (res, user) => {
+const issueAuthResponse = async (res, user, statusCode = 200) => {
     const accessToken = createAccessToken(user);
     const refreshToken = createRefreshToken(user);
 
@@ -30,14 +22,14 @@ const issueAuthResponse = async (res, user) => {
     setRefreshCookie(res, refreshToken);
 
     await logSecurityEvent({
-        action: 'login_success',
+        action: statusCode === 201 ? 'user_register' : 'login_success',
         userId: user._id,
         email: user.email,
         success: true,
         details: { role: normalizeRole(user.role), mfaEnabled: Boolean(user.mfaEnabled) },
     });
 
-    return res.json({
+    return res.status(statusCode).json({
         success: true,
         token: accessToken,
         refreshToken,
@@ -72,11 +64,11 @@ export const registerUser = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Public registration is only allowed for farmer or owner accounts.' });
         }
 
-        if (!/^\d{10}$/.test(phone.replace(/\D/g, ''))) {
+        if (!/^\d{10}$/.test(String(phone).replace(/\D/g, ''))) {
             return res.status(400).json({ success: false, message: 'Please enter a valid 10-digit phone number.' });
         }
 
-        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
         if (existingUser) {
             return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
         }
@@ -84,29 +76,19 @@ export const registerUser = async (req, res) => {
         const hashedPassword = await hashPassword(password);
         const user = await User.create({
             name: name.trim(),
-            email: email.toLowerCase(),
-            phone: phone.trim(),
+            email: email.toLowerCase().trim(),
+            phone: String(phone).trim(),
             password: hashedPassword,
             role: safeRole,
             isActive: true,
             accountStatus: 'Active',
             tokenVersion: 0,
-            passwordChangedAt: new Date(),
         });
 
-        await logSecurityEvent({
-            action: 'user_register',
-            userId: user._id,
-            email: user.email,
-            success: true,
-            details: { role: safeRole, isAdmin: false },
-        });
-
-        const token = generateToken(user._id.toString(), user.role, user.tokenVersion || 0);
-        return res.status(201).json({ success: true, token, user: { ...user.toJSON(), role: normalizeRole(user.role) } });
+        return issueAuthResponse(res, user, 201);
     } catch (error) {
-        console.log(error.message);
-        return res.status(500).json({ success: false, message: error.message });
+        console.error('registerUser error:', error.message);
+        return res.status(500).json({ success: false, message: 'Unable to register account. Please try again.' });
     }
 };
 
@@ -118,7 +100,7 @@ export const loginUser = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Email and password are required.' });
         }
 
-        const user = await User.findOne({ email: email.toLowerCase() }).select('+password +passwordResetToken');
+        const user = await User.findOne({ email: String(email).toLowerCase().trim() }).select('+password +passwordResetToken');
         if (!user) {
             await logSecurityEvent({ action: 'login_failed', email: String(email || '').trim().toLowerCase(), success: false, details: { reason: 'user_not_found' } });
             return res.status(401).json({ success: false, message: 'Invalid email or password.' });
@@ -151,7 +133,7 @@ export const loginUser = async (req, res) => {
             const validBackup = user.backupCodes?.includes(String(mfaBackupCode || '').trim()) || false;
 
             if (!validTotp && !validBackup) {
-                return res.status(401).json({ success: false, message: 'Multi-factor authentication code is required.' });
+                return res.status(401).json({ success: false, mfaRequired: true, message: 'Multi-factor authentication code is required.' });
             }
 
             if (mfaBackupCode && validBackup) {
@@ -160,9 +142,9 @@ export const loginUser = async (req, res) => {
             }
         }
 
-        return issueAuthResponse(res, user);
+        return issueAuthResponse(res, user, 200);
     } catch (error) {
-        console.log(error.message);
+        console.error('loginUser error:', error.message);
         return res.status(500).json({ success: false, message: 'Unable to log in. Please try again.' });
     }
 };
@@ -185,7 +167,7 @@ export const refreshAccessToken = async (req, res) => {
         }
 
         if (user.isSuspended || user.accountStatus === 'Suspended' || user.isActive === false) {
-            return res.status(403).json({ success: false, message: 'Account is suspended.' });
+            return res.status(403).json({ success: false, isSuspended: true, message: 'Account is suspended.' });
         }
 
         const nextRefreshToken = createRefreshToken(user);
@@ -199,7 +181,7 @@ export const refreshAccessToken = async (req, res) => {
             refreshToken: nextRefreshToken,
             user: { ...user.toJSON(), role: normalizeRole(user.role) },
         });
-    } catch (error) {
+    } catch {
         return res.status(401).json({ success: false, message: 'Invalid or expired refresh token.' });
     }
 };
@@ -213,7 +195,7 @@ export const logoutUser = async (req, res) => {
                 if (payload?.userId) {
                     await User.findByIdAndUpdate(payload.userId, { refreshTokenHash: '', passwordResetToken: '', passwordResetExpires: null });
                 }
-            } catch (error) {
+            } catch {
                 // ignore invalid cookie tokens on logout
             }
         }
@@ -247,7 +229,7 @@ export const forgotPassword = async (req, res) => {
             message: 'If an account exists, reset instructions have been sent.',
             ...(process.env.NODE_ENV !== 'production' ? { resetToken } : {}),
         });
-    } catch (error) {
+    } catch {
         return res.status(500).json({ success: false, message: 'Unable to process reset request.' });
     }
 };
@@ -269,8 +251,11 @@ export const resetPassword = async (req, res) => {
             return res.status(400).json({ success: false, message: errorMsg });
         }
 
-        const users = await User.find({ passwordResetExpires: { $gt: Date.now() } }).select('+passwordResetToken');
-        const user = users.find((item) => item.passwordResetToken && item.passwordResetToken === hashToken(token));
+        const hashed = hashToken(token);
+        const user = await User.findOne({
+            passwordResetExpires: { $gt: Date.now() },
+            passwordResetToken: hashed,
+        }).select('+passwordResetToken');
 
         if (!user) {
             return res.status(400).json({ success: false, message: 'Invalid or expired reset token.' });
@@ -284,7 +269,7 @@ export const resetPassword = async (req, res) => {
         await user.save();
 
         return res.json({ success: true, message: 'Password reset successfully. Please log in again.' });
-    } catch (error) {
+    } catch {
         return res.status(500).json({ success: false, message: 'Unable to reset password.' });
     }
 };
@@ -298,7 +283,7 @@ export const setupMfa = async (req, res) => {
         await user.save();
 
         return res.json({ success: true, ...setup });
-    } catch (error) {
+    } catch {
         return res.status(500).json({ success: false, message: 'Unable to initialize MFA setup.' });
     }
 };
@@ -322,7 +307,7 @@ export const verifyMfa = async (req, res) => {
         await user.save();
 
         return res.json({ success: true, message: 'MFA enabled successfully.', backupCodes });
-    } catch (error) {
+    } catch {
         return res.status(500).json({ success: false, message: 'Unable to verify MFA.' });
     }
 };
@@ -349,7 +334,7 @@ export const disableMfa = async (req, res) => {
         await user.save();
 
         return res.json({ success: true, message: 'MFA disabled successfully.' });
-    } catch (error) {
+    } catch {
         return res.status(500).json({ success: false, message: 'Unable to disable MFA.' });
     }
 };
@@ -359,8 +344,7 @@ export const getUserData = async (req, res) => {
         const { user } = req;
         res.json({ success: true, user: { ...user.toJSON(), role: normalizeRole(user.role) } });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 
@@ -370,51 +354,123 @@ export const getAllTractors = async (req, res) => {
             isSuspended: { $ne: true },
             accountStatus: { $ne: 'Suspended' },
             isActive: { $ne: false }
-        }).select('_id');
-        const activeOwnerIds = activeOwners.map((u) => u._id);
+        }).select('_id kycStatus');
+
+        const { verifiedOwner } = req.query;
+        const filteredOwners = verifiedOwner === 'true'
+            ? activeOwners.filter((u) => u.kycStatus === 'verified')
+            : activeOwners;
+        const activeOwnerIds = filteredOwners.map((u) => u._id);
 
         const filter = {
-            isAvailable: true,
             status: 'approved',
             owner: { $in: activeOwnerIds }
         };
 
-        const { state, district, block, location } = req.query;
+        const {
+            state,
+            district,
+            block,
+            village,
+            location,
+            category,
+            brand,
+            search,
+            minHp,
+            maxHp,
+            minPrice,
+            maxPrice,
+            driverAvailable,
+            deliveryAvailable,
+            availableOnly,
+        } = req.query;
+
+        const andClauses = [];
+
+        if (availableOnly === 'true') {
+            filter.isAvailable = true;
+        }
+        if (driverAvailable === 'true') {
+            filter.operatorIncluded = true;
+        }
+        if (deliveryAvailable === 'true') {
+            filter.deliveryAvailable = true;
+        }
+        if (category && category.trim()) {
+            filter.category = new RegExp(`^${category.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+        }
+        if (brand && brand.trim() && brand !== 'all') {
+            filter.brand = new RegExp(brand.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        }
         if (state && state.trim()) {
-            const stateRegex = new RegExp(state.trim(), 'i');
-            filter.$or = [{ state: stateRegex }, { stateName: stateRegex }];
+            const stateRegex = new RegExp(state.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({ $or: [{ state: stateRegex }, { stateName: stateRegex }] });
         }
         if (district && district.trim()) {
-            const distRegex = new RegExp(district.trim(), 'i');
-            filter.$and = filter.$and || [];
-            filter.$and.push({ $or: [{ district: distRegex }, { districtName: distRegex }] });
+            const distRegex = new RegExp(district.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({ $or: [{ district: distRegex }, { districtName: distRegex }] });
         }
         if (block && block.trim()) {
-            const blkRegex = new RegExp(block.trim(), 'i');
-            filter.$and = filter.$and || [];
-            filter.$and.push({ $or: [{ block: blkRegex }, { blockName: blkRegex }] });
+            const blkRegex = new RegExp(block.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({ $or: [{ block: blkRegex }, { blockName: blkRegex }] });
+        }
+        if (village && village.trim()) {
+            const vilRegex = new RegExp(village.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({ $or: [{ village: vilRegex }, { villageName: vilRegex }] });
         }
         if (location && location.trim()) {
-            const locRegex = new RegExp(location.trim(), 'i');
-            filter.$and = filter.$and || [];
-            filter.$and.push({
+            const locRegex = new RegExp(location.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({
                 $or: [
                     { location: locRegex },
                     { stateName: locRegex },
                     { districtName: locRegex },
                     { blockName: locRegex },
-                    { villageName: locRegex }
-                ]
+                    { villageName: locRegex },
+                ],
             });
+        }
+        if (search && search.trim()) {
+            const q = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            andClauses.push({
+                $or: [
+                    { name: q },
+                    { brand: q },
+                    { model: q },
+                    { category: q },
+                    { type: q },
+                    { specification: q },
+                    { location: q },
+                    { districtName: q },
+                    { stateName: q },
+                ],
+            });
+        }
+        if (minHp || maxHp) {
+            const hpQuery = {};
+            if (minHp && !Number.isNaN(Number(minHp))) hpQuery.$gte = Number(minHp);
+            if (maxHp && !Number.isNaN(Number(maxHp))) hpQuery.$lte = Number(maxHp);
+            if (Object.keys(hpQuery).length) filter.horsepower = hpQuery;
+        }
+        if (minPrice || maxPrice) {
+            const priceQuery = {};
+            if (minPrice && !Number.isNaN(Number(minPrice))) priceQuery.$gte = Number(minPrice);
+            if (maxPrice && !Number.isNaN(Number(maxPrice))) priceQuery.$lte = Number(maxPrice);
+            if (Object.keys(priceQuery).length) filter.pricePerDay = priceQuery;
+        }
+
+        if (andClauses.length) {
+            filter.$and = andClauses;
         }
 
         const tractors = await Tractor.find(filter)
-            .populate('owner', 'name email phone image accountStatus isSuspended')
+            .populate('owner', 'name email phone image accountStatus isSuspended kycStatus')
             .sort({ createdAt: -1 });
+
         return res.json({ success: true, tractors });
     } catch (error) {
-        console.log(error.message);
-        return res.json({ success: false, message: error.message });
+        console.error('getAllTractors error:', error.message);
+        return res.status(500).json({ success: false, message: error.message });
     }
 };
 
@@ -425,7 +481,10 @@ export const getTractors = async (req, res) => {
 export const getTractorById = async (req, res) => {
     try {
         const { id } = req.params;
-        const tractor = await Tractor.findById(id).populate('owner', 'name email phone image accountStatus isSuspended');
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: 'Invalid equipment ID' });
+        }
+        const tractor = await Tractor.findById(id).populate('owner', 'name email phone image accountStatus isSuspended kycStatus');
         if (!tractor) {
             return res.status(404).json({ success: false, message: 'Equipment not found' });
         }
@@ -441,10 +500,19 @@ export const getTractorById = async (req, res) => {
 export const updateUserProfile = async (req, res) => {
     try {
         const { _id } = req.user;
-        const { name, phone } = req.body;
+        const { name, phone, address, district, state } = req.body;
         const updateData = {};
         if (name && name.trim()) updateData.name = name.trim();
-        if (phone && phone.trim()) updateData.phone = phone.trim();
+        if (phone && phone.trim()) {
+            const cleanedPhone = phone.trim();
+            if (!/^\d{10}$/.test(cleanedPhone.replace(/\D/g, ''))) {
+                return res.status(400).json({ success: false, message: 'Please enter a valid 10-digit phone number.' });
+            }
+            updateData.phone = cleanedPhone;
+        }
+        if (address !== undefined) updateData.address = String(address).trim();
+        if (district !== undefined) updateData.district = String(district).trim();
+        if (state !== undefined) updateData.state = String(state).trim();
 
         const updatedUser = await User.findByIdAndUpdate(_id, updateData, { new: true }).select('-password');
         return res.json({
@@ -454,6 +522,78 @@ export const updateUserProfile = async (req, res) => {
         });
     } catch (error) {
         console.error('updateUserProfile error:', error.message);
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const getFavourites = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id).populate({
+            path: 'favourites',
+            populate: { path: 'owner', select: 'name kycStatus accountStatus isSuspended' },
+        });
+        const favourites = (user?.favourites || []).filter(
+            (item) => item && item.status === 'approved' && !item.owner?.isSuspended
+        );
+        return res.json({ success: true, favourites });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const toggleFavourite = async (req, res) => {
+    try {
+        const { tractorId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(tractorId)) {
+            return res.status(400).json({ success: false, message: 'Invalid equipment ID' });
+        }
+
+        const user = await User.findById(req.user._id);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        const exists = (user.favourites || []).some((id) => id.toString() === tractorId);
+        if (exists) {
+            user.favourites = user.favourites.filter((id) => id.toString() !== tractorId);
+        } else {
+            user.favourites = [...(user.favourites || []), tractorId];
+        }
+        await user.save();
+
+        return res.json({
+            success: true,
+            saved: !exists,
+            favourites: user.favourites,
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const getUserPayments = async (req, res) => {
+    try {
+        const bookings = await Booking.find({ user: req.user._id })
+            .populate('tractor', 'brand model image category')
+            .sort({ createdAt: -1 });
+
+        const payments = bookings.map((b) => ({
+            bookingId: b._id,
+            invoiceNumber: b.invoiceNumber || `INV-${String(b._id).slice(-6).toUpperCase()}`,
+            equipment: b.tractor ? `${b.tractor.brand} ${b.tractor.model}` : 'Equipment',
+            amount: Number(b.price || 0),
+            amountPaid: Number(b.paymentDetails?.amountPaid || 0),
+            paymentStatus: b.paymentStatus || 'pending',
+            bookingStatus: b.status,
+            gateway: b.paymentDetails?.gateway || 'direct',
+            orderId: b.paymentDetails?.orderId || '',
+            paymentId: b.paymentDetails?.paymentId || b.paymentDetails?.txnId || '',
+            refundInfo: b.refundInfo || {},
+            createdAt: b.createdAt,
+        }));
+
+        return res.json({ success: true, payments });
+    } catch (error) {
         return res.status(500).json({ success: false, message: error.message });
     }
 };

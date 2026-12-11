@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { normalizeRole, isAdminRole } from '../Middlewere/auth.js';
+import { normalizeRole, isAdminRole, isSuperAdminRole } from '../Middlewere/auth.js';
 import {
   calculateBookingPrice,
   isDateRangeOverlapping,
@@ -43,18 +43,20 @@ test('calculateBookingPrice supports acreage billing with micro-insurance and co
   assert.equal(price, 4250 + 340 + 99);
 });
 
-test('normalizeRole resolves legacy farmer and admin role aliases consistently', () => {
+test('normalizeRole resolves legacy farmer, admin, and superadmin role aliases consistently', () => {
   assert.equal(normalizeRole('user'), 'farmer');
   assert.equal(normalizeRole('customer'), 'farmer');
-  assert.equal(normalizeRole('superadmin'), 'admin');
-  assert.equal(normalizeRole('super-admin'), 'admin');
+  assert.equal(normalizeRole('superadmin'), 'superadmin');
+  assert.equal(normalizeRole('super-admin'), 'superadmin');
+  assert.equal(normalizeRole('admin'), 'admin');
   assert.equal(normalizeRole('owner'), 'owner');
   assert.equal(normalizeRole('farmer'), 'farmer');
 });
 
-test('isAdminRole treats legacy superadmin aliases as admin access', () => {
+test('isAdminRole and isSuperAdminRole enforce admin vs superadmin separation', () => {
   assert.equal(isAdminRole('admin'), true);
   assert.equal(isAdminRole('superadmin'), true);
-  assert.equal(isAdminRole('super-admin'), true);
+  assert.equal(isSuperAdminRole('superadmin'), true);
+  assert.equal(isSuperAdminRole('admin'), false);
   assert.equal(isAdminRole('farmer'), false);
 });

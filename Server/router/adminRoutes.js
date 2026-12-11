@@ -3,7 +3,8 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Tractor from '../models/tractor.js';
 import Booking from '../models/Booking.js';
-import { protect, requireAdmin, isAdminRole } from '../Middlewere/auth.js';
+import { protect, requireAdmin, isAdminRole, normalizeRole } from '../Middlewere/auth.js';
+import Complaint from '../models/Complaint.js';
 import { getAdminTractorQueue, reviewTractor } from '../controllers/ownerController.js';
 import { verifyPassword, hashPassword, isArgon2Hash } from '../utils/password.js';
 
@@ -38,8 +39,9 @@ adminRouter.post('/login', async (req, res) => {
       return res.status(403).json({ success: false, message: 'This admin account is suspended or inactive.' });
     }
 
-    const token = generateToken(user._id.toString(), user.role, user.tokenVersion || 0);
-    return res.json({ success: true, token, user: { ...user.toJSON(), role: 'admin' } });
+    const normalizedRole = normalizeRole(user.role);
+    const token = generateToken(user._id.toString(), normalizedRole, user.tokenVersion || 0);
+    return res.json({ success: true, token, user: { ...user.toJSON(), role: normalizedRole } });
   } catch (error) {
     console.error('Admin login failed:', error.message);
     return res.status(500).json({ success: false, message: 'Unable to authenticate admin.' });
@@ -106,8 +108,8 @@ adminRouter.patch('/users/:id/status', protect, requireAdmin, async (req, res) =
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
-    if (user.role === 'admin' && accountStatus === 'Suspended') {
-      return res.status(400).json({ success: false, message: 'Cannot suspend an admin account.' });
+    if (['admin', 'superadmin'].includes(normalizeRole(user.role)) && accountStatus === 'Suspended') {
+      return res.status(400).json({ success: false, message: 'Cannot suspend an admin or superadmin account.' });
     }
 
     const isSuspending = accountStatus === 'Suspended';
@@ -188,6 +190,34 @@ adminRouter.patch('/bookings/:id/review', protect, requireAdmin, async (req, res
 
 adminRouter.get('/tractors', protect, requireAdmin, getAdminTractorQueue);
 adminRouter.patch('/tractors/:tractorId/verify', protect, requireAdmin, reviewTractor);
+
+adminRouter.get('/complaints', protect, requireAdmin, async (_req, res) => {
+  try {
+    const complaints = await Complaint.find({})
+      .populate('user', 'name email phone')
+      .populate('tractor', 'brand model')
+      .sort({ createdAt: -1 });
+    return res.json({ success: true, complaints });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+adminRouter.patch('/complaints/:id', protect, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, resolution } = req.body;
+    const complaint = await Complaint.findById(id);
+    if (!complaint) return res.status(404).json({ success: false, message: 'Complaint not found' });
+    if (status) complaint.status = status;
+    if (resolution !== undefined) complaint.resolution = String(resolution).trim();
+    complaint.updatedAt = new Date();
+    await complaint.save();
+    return res.json({ success: true, complaint });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 adminRouter.get('/analytics', protect, requireAdmin, async (_req, res) => {
   try {

@@ -4,13 +4,15 @@ import User from '../models/User.js';
 export const normalizeRole = (role) => {
     const value = String(role || '').trim().toLowerCase();
     if (['user', 'customer'].includes(value)) return 'farmer';
-    if (['admin', 'superadmin', 'super-admin'].includes(value)) return 'admin';
-    if (['owner'].includes(value)) return 'owner';
-    if (['farmer'].includes(value)) return 'farmer';
+    if (['superadmin', 'super-admin'].includes(value)) return 'superadmin';
+    if (value === 'admin') return 'admin';
+    if (value === 'owner') return 'owner';
+    if (value === 'farmer') return 'farmer';
     return value || 'farmer';
 };
 
-export const isAdminRole = (role) => normalizeRole(role) === 'admin';
+export const isAdminRole = (role) => ['admin', 'superadmin'].includes(normalizeRole(role));
+export const isSuperAdminRole = (role) => normalizeRole(role) === 'superadmin';
 
 export const protect = async (req, res, next) => {
     try {
@@ -37,7 +39,10 @@ export const protect = async (req, res, next) => {
         const tokenRole = normalizeRole(decoded.role);
 
         if (tokenRole && tokenRole !== normalizedStoredRole) {
-            if (tokenRole === 'admin' && normalizedStoredRole !== 'admin') {
+            if (isAdminRole(tokenRole) && !isAdminRole(normalizedStoredRole)) {
+                return res.status(403).json({ success: false, message: 'Token role does not match account role.' });
+            }
+            if (tokenRole === 'superadmin' && normalizedStoredRole !== 'superadmin') {
                 return res.status(403).json({ success: false, message: 'Token role does not match account role.' });
             }
         }
@@ -82,7 +87,13 @@ export const authorizeRoles = (...allowedRoles) => (req, res, next) => {
     const normalizedUserRole = normalizeRole(req.user.role);
     const allowed = allowedRoles.map(normalizeRole);
 
-    if (!allowed.includes(normalizedUserRole)) {
+    // SuperAdmin is permitted to access Admin routes too if 'admin' is allowed,
+    // while 'admin' cannot access 'superadmin'-only routes.
+    const isPermitted =
+        allowed.includes(normalizedUserRole) ||
+        (normalizedUserRole === 'superadmin' && allowed.includes('admin'));
+
+    if (!isPermitted) {
         return res.status(403).json({ success: false, message: 'You do not have access to this resource.' });
     }
 
@@ -91,19 +102,19 @@ export const authorizeRoles = (...allowedRoles) => (req, res, next) => {
 };
 
 export const requireAdmin = (req, res, next) => {
-    if (!req.user || normalizeRole(req.user.role) !== 'admin') {
+    if (!req.user || !isAdminRole(req.user.role)) {
         return res.status(403).json({ success: false, message: 'Admin access required.' });
     }
-
     next();
 };
 
-export const isAdmin = (req, res, next) => {
-    if (!req.user || normalizeRole(req.user.role) !== 'admin') {
-        return res.status(403).json({ success: false, message: 'Admin access required.' });
+export const requireSuperAdmin = (req, res, next) => {
+    if (!req.user || !isSuperAdminRole(req.user.role)) {
+        return res.status(403).json({ success: false, message: 'SuperAdmin access required.' });
     }
-
     next();
 };
+
+export const isAdmin = requireAdmin;
 
 export default protect;

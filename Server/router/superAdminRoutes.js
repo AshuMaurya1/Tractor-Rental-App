@@ -16,6 +16,8 @@ import {
   getActivityLogs,
   getPlatformSettings,
   updatePlatformSettings,
+  createAdminAccount,
+  getSystemHealth,
 } from '../controllers/superAdminController.js';
 
 const superAdminRouter = express.Router();
@@ -44,5 +46,7 @@ superAdminRouter.get('/activity-logs', getActivityLogs);
 
 superAdminRouter.get('/settings', getPlatformSettings);
 superAdminRouter.patch('/settings', updatePlatformSettings);
+superAdminRouter.post('/admins', createAdminAccount);
+superAdminRouter.get('/health', getSystemHealth);
 
 export default superAdminRouter;

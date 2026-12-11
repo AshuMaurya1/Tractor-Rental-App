@@ -15,6 +15,7 @@ import notificationRouter from './router/notificationRoutes.js';
 import kycRouter from './router/kycRoutes.js';
 import paymentRouter from './router/paymentRoutes.js';
 import superAdminRouter from './router/superAdminRoutes.js';
+import reviewRouter from './router/reviewRoutes.js';
 import { ensureAdminExists } from './config/seedSuperAdmin.js';
 import { ensureLocationsSeeded } from './config/seedLocations.js';
 
@@ -135,6 +136,19 @@ app.use("/api/locations", locationRouter);
 app.use("/api/notifications", notificationRouter);
 app.use("/api/kyc", kycRouter);
 app.use("/api/payments", paymentRouter);
+app.use("/api/reviews", reviewRouter);
+
+// Centralized error handler (never leak stack traces in production)
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled error:', err.message);
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ success: false, message: 'Uploaded file exceeds the 5 MB size limit.' });
+  }
+  return res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'An unexpected server error occurred.',
+  });
+});
 
 
 app.listen(PORT, () => {
